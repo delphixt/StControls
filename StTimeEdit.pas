@@ -29,6 +29,7 @@ type
     FDigits: string;                 // 9 digits: HHMMSSmmm
     FActive: Integer;                // active digit slot 0..8
     FSelAll, FEditing, FCaretVisible: Boolean;
+    FReadOnly: Boolean;              // ReadOnly: user input cannot change the value
     FSavedDigits: string;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStTimeContextPopupEvent;
@@ -51,6 +52,7 @@ type
     function  SegmentOfChar(C: Integer): Char;
     function  HintOfSegment(Seg: Char): string;
     procedure SetCaret(B: Integer);
+    procedure SetReadOnly(Value: Boolean);
     procedure TypeDigit(Ch: Char);
     procedure DeleteAll;
     procedure ApplyPreset(Seg: Char; Value: Integer);
@@ -86,6 +88,7 @@ type
   published
     { Design-time time value, format 'hh:mm:ss,mmm' or 9 digits }
     property Value: string read GetValue write SetValue;
+    property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
     property Font;
     property Align;
     property Anchors;
@@ -156,6 +159,7 @@ begin
   inherited Create(AOwner);
   FDigits := '223000000';
   FActive := 0;
+  FReadOnly := False;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -244,6 +248,16 @@ begin
   FDigits := raw;
   if not IsValid then FDigits := '000000000';
   Render;
+end;
+
+procedure TStTimeEdit.SetReadOnly(Value: Boolean);
+begin
+  if FReadOnly <> Value then
+  begin
+    FReadOnly := Value;
+    if FReadOnly and FEditing then LeaveEdit;
+    Render;
+  end;
 end;
 
 function TStTimeEdit.IsValid: Boolean;
@@ -407,6 +421,7 @@ end;
 
 procedure TStTimeEdit.ActivateEdit;
 begin
+  if FReadOnly then Exit;
   FEditing := True;
   FSelAll := True;
   FActive := 0;
@@ -585,6 +600,15 @@ begin
   K := Key;
   Ctrl := ssCtrl in Shift;
 
+  if FReadOnly then
+  begin
+    // read-only: allow copying the text only, ignore every editing key
+    if Ctrl and (K = Ord('C')) then
+      Clipboard.AsText := GetDisplayText;
+    Key := 0;
+    Exit;
+  end;
+
   // main keyboard digits
   if (K >= Ord('0')) and (K <= Ord('9')) and (not Ctrl) then
   begin
@@ -663,7 +687,7 @@ procedure TStTimeEdit.DoEnter;
 begin
   inherited DoEnter;
   FCaretVisible := True;
-  FCaretTimer.Enabled := True;
+  FCaretTimer.Enabled := not FReadOnly;
   Invalidate;
 end;
 
@@ -680,13 +704,14 @@ begin
   if Button = mbLeft then
   begin
     FocusIfPossible;
+    if FReadOnly then Exit;
     if not FEditing then ActivateEdit
     else SetCaret(BoundaryAtX(X));
     Exit;
   end;
   if Button = mbRight then
   begin
-    ShowSegmentMenu(X, Y);
+    if not FReadOnly then ShowSegmentMenu(X, Y);
     Exit;
   end;
   inherited MouseDown(Button, Shift, X, Y);

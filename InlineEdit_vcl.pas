@@ -27,6 +27,8 @@ type
     FText: string;
     FEdit: TEdit;
     FEditing: Boolean;
+    FReadOnly: Boolean;             // ReadOnly: user cannot start editing
+    FAutoText: Boolean;             // Text still follows the component Name
     FOnCommit: TInlineEditCommitEvent;
     FOnLabelContext: TInlineEditLabelContextEvent;
     FEditColor: TColor;
@@ -39,10 +41,12 @@ type
     procedure EditExit(Sender: TObject);
     procedure DoCommit(const NewText: string);
     procedure SetText(const Value: string);
+    procedure SetReadOnly(Value: Boolean);
     procedure DrawTo(ACanvas: TCanvas);
     procedure WMSetFocus(var M: TWMSetFocus); message WM_SETFOCUS;
     procedure WMContextMenu(var M: TMessage); message WM_CONTEXTMENU;
   protected
+    procedure SetName(const NewName: TComponentName); override;
     procedure Paint; override;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure Resize; override;
@@ -60,6 +64,7 @@ type
     property    Editing: Boolean read FEditing;
   published
     property Text: string read FText write SetText;
+    property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
     property OnCommit: TInlineEditCommitEvent read FOnCommit write FOnCommit;
     property OnLabelContext: TInlineEditLabelContextEvent read FOnLabelContext write FOnLabelContext;
     property EditColor: TColor read FEditColor write FEditColor default clWindow;
@@ -94,7 +99,9 @@ begin
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
                                   csDoubleClicks];
   FText := '';
+  FAutoText := True;              // until Text is set explicitly it mirrors Name
   FEditing := False;
+  FReadOnly := False;
   FEdit := nil;
   FEditColor := clWindow;
   FEditBorderColor := clHighlight;
@@ -118,6 +125,34 @@ begin
     FText := Value;
     if not FEditing then Invalidate;
   end;
+  // Text equal to the component Name stays in "default" mode (follows renames)
+  FAutoText := (Value = Name);
+end;
+
+procedure TInlineEdit.SetName(const NewName: TComponentName);
+begin
+  inherited SetName(NewName);
+  if FAutoText and (FText <> NewName) then
+  begin
+    FText := NewName;
+    if not FEditing then Invalidate;
+  end;
+end;
+
+procedure TInlineEdit.SetReadOnly(Value: Boolean);
+begin
+  if FReadOnly <> Value then
+  begin
+    FReadOnly := Value;
+    if FReadOnly and FEditing then
+    begin
+      if FEdit <> nil then
+        DoCommit(FEdit.Text)
+      else
+        HideEditor;
+    end;
+    Invalidate;
+  end;
 end;
 
 procedure TInlineEdit.EnsureEdit;
@@ -137,6 +172,7 @@ end;
 
 procedure TInlineEdit.ShowEditor;
 begin
+  if FReadOnly then Exit;
   EnsureEdit;
   FEdit.Text := FText;
   FEdit.Left := 0;
@@ -168,6 +204,7 @@ end;
 procedure TInlineEdit.DoCommit(const NewText: string);
 begin
   FText := NewText;
+  FAutoText := (NewText = Name);
   HideEditor;
   if Assigned(FOnCommit) then FOnCommit(Self, NewText);
 end;
@@ -231,6 +268,7 @@ end;
 
 procedure TInlineEdit.BeginEdit;
 begin
+  if FReadOnly then Exit;
   if not FEditing then ShowEditor;
 end;
 
@@ -239,6 +277,11 @@ procedure TInlineEdit.MouseDown(Button: TMouseButton; Shift: TShiftState;
 begin
   if Button = mbLeft then
   begin
+    if FReadOnly then
+    begin
+      if Showing and CanFocus then SetFocus;
+      Exit;
+    end;
     if not FEditing then
     begin
       ShowEditor;

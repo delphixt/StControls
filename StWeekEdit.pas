@@ -32,6 +32,7 @@ type
   private
     FDay: Integer;                   // 0 = empty, 1 = Monday .. 7 = Sunday
     FSelAll, FEditing, FCaretVisible: Boolean;
+    FReadOnly: Boolean;              // ReadOnly: user input cannot change the value
     FSavedDay: Integer;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStWeekContextPopupEvent;
@@ -54,6 +55,7 @@ type
     procedure ClearDay;
     procedure ApplyPreset(Value: Integer);
     procedure StepDay(Delta: Integer);
+    procedure SetReadOnly(Value: Boolean);
     procedure ActivateEdit;
     procedure LeaveEdit;
     procedure RevertEdit;
@@ -89,6 +91,7 @@ type
       SetValue also accepts '' / the placeholder / full weekday names
       (with prefix) or the single day character. }
     property Value: string read GetValue write SetValue;
+    property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
     property Font;
     property Align;
     property Anchors;
@@ -214,6 +217,7 @@ var
 begin
   inherited Create(AOwner);
   FDay := 0;
+  FReadOnly := False;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -319,6 +323,16 @@ begin
   Render;
 end;
 
+procedure TStWeekEdit.SetReadOnly(Value: Boolean);
+begin
+  if FReadOnly <> Value then
+  begin
+    FReadOnly := Value;
+    if FReadOnly and FEditing then LeaveEdit;
+    Render;
+  end;
+end;
+
 procedure TStWeekEdit.TypeDigit(Ch: Char);
 begin
   if (Ch < '0') or (Ch > '7') then Exit;
@@ -363,6 +377,7 @@ end;
 
 procedure TStWeekEdit.ActivateEdit;
 begin
+  if FReadOnly then Exit;
   FEditing := True;
   FSelAll := True;
   FCaretVisible := True;
@@ -551,6 +566,15 @@ begin
   K := Key;
   Ctrl := ssCtrl in Shift;
 
+  if FReadOnly then
+  begin
+    // read-only: allow copying the text only, ignore every editing key
+    if Ctrl and (K = Ord('C')) then
+      Clipboard.AsText := GetDisplayText;
+    Key := 0;
+    Exit;
+  end;
+
   // main keyboard digits: 0 clears, 1..7 = Monday..Sunday
   if (K >= Ord('0')) and (K <= Ord('7')) and (not Ctrl) then
   begin
@@ -620,7 +644,7 @@ procedure TStWeekEdit.DoEnter;
 begin
   inherited DoEnter;
   FCaretVisible := True;
-  FCaretTimer.Enabled := True;
+  FCaretTimer.Enabled := not FReadOnly;
   Invalidate;
 end;
 
@@ -637,6 +661,7 @@ begin
   if Button = mbLeft then
   begin
     FocusIfPossible;
+    if FReadOnly then Exit;
     if not FEditing then
       ActivateEdit
     else
@@ -649,7 +674,7 @@ begin
   end;
   if Button = mbRight then
   begin
-    ShowSegmentMenu(X, Y);
+    if not FReadOnly then ShowSegmentMenu(X, Y);
     Exit;
   end;
   inherited MouseDown(Button, Shift, X, Y);

@@ -61,10 +61,10 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 
 | IDE | 编译器版本 | 包目录 | 构建文件 | 本仓库验证情况 |
 |---|---|---|---|---|
-| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 218 项断言全部通过 |
+| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 253 项断言全部通过 |
 | **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
 | **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
-| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 218 项断言全部通过 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 253 项断言全部通过 |
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
@@ -136,7 +136,8 @@ dcc32 -B StControlsDsgn.dpk
    复制到 Delphi 7 的 `Projects\Bpl`（默认包输出 / DCP 搜索目录，例如
    `C:\Program Files (x86)\Borland\Delphi7\Projects\Bpl`）；
 4. 启动 Delphi 7 → **Component → Install Packages → Add**，选择 `StControlsDsgn.bpl`；
-5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`。
+5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`
+   （若之前装过旧版且顺序不对，见“常见问题”中清理注册表 `Palette\StControls` 缓存的说明）。
 
 **Delphi 2007 / Delphi 10.3 Rio / Delphi 13**
 
@@ -163,6 +164,7 @@ dcc32 -B StControlsDsgn.dpk
 | 成员 | 说明 |
 |---|---|
 | `property Value: string` | 设计期可设置的日期，`'yyyy-mm-dd'`，也接受 `'yyyy/mm/dd'` 或 8 位数字串；写入非法日期会归零 |
+| `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略键盘录入/删除/粘贴与右键菜单，鼠标点击只聚焦不进入编辑态；仍可用 `Ctrl+C` 复制，代码 `SetValue` 不受限；编辑中被设为只读会退出编辑态 |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略；`2023-02-29` 这类非法日期变为 `0000-00-00` |
 | `property DisplayText: string` | 当前显示文本，如 `2026-12-27`、`0000-00-00` |
 | `function AsDate: TDateTime` | 年、月、日齐全时返回 `TDateTime`，否则返回 `0` |
@@ -189,6 +191,7 @@ dcc32 -B StControlsDsgn.dpk
 | 成员 | 说明 |
 |---|---|
 | `property Value: string` | 设计期值 `'0'`–`'7'`：`0` = 未选，`1` = 星期一 … `7` = 星期日 |
+| `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略数字键入、`↑`/`↓`、`Delete`/`Backspace` 与右键菜单，点击只聚焦；仍可用 `Ctrl+C` 复制，代码 `SetValue` / `Clear` 不受限 |
 | `procedure SetValue(const S: string)` | 接受 `'0'`–`'7'`、`''`、占位符 `○`、`星期一`…`星期日`、`周一`…`周日`、单字 `一`…`日`（`天` 也视为星期日）；无法识别则忽略 |
 | `property DisplayText: string` | `星期○` 或 `星期一`…`星期日` |
 | `property DayOfWeek: Integer` | `0` 未选；`1` 星期一 … `7` 星期日 |
@@ -208,6 +211,7 @@ dcc32 -B StControlsDsgn.dpk
 | 成员 | 说明 |
 |---|---|
 | `property Value: string` | `'hh:mm:ss,mmm'` 或 9 位数字串；越界时间（如 `24:00:00,000`）归零为 `00:00:00,000` |
+| `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略键盘录入/删除/粘贴与右键菜单，点击只聚焦；仍可用 `Ctrl+C` 复制，代码 `SetValue` 不受限 |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略 |
 | `property DisplayText: string` | 当前显示文本 |
 | `function AsMilliseconds: Int64` | 自 `00:00:00,000` 起的毫秒数 |
@@ -223,9 +227,14 @@ dcc32 -B StControlsDsgn.dpk
 
 - 标签态自绘 `Text`；单击（或调用 `BeginEdit`）显示内嵌 `TEdit` 并全选文本；
   `Enter` 或失焦提交，`Esc` 取消并还原，`CancelEdit` 取消，`CommitText(S)` 直接提交。
+- **`Text` 默认值 = 组件 `Name`**：控件创建后 `Text` 自动跟随 `Name`（放置到窗体时显示
+  `InlineEdit1`；在对象观察器里重命名组件时 `Text` 同步变化），直到显式给 `Text` 赋一个
+  与 `Name` 不同的值为止；之后再改 `Name` 不会覆盖自定义文本，把 `Text` 设回 `Name` 又恢复跟随。
+- **`ReadOnly`**（默认 `False`）：为 `True` 时单击/`BeginEdit` 均不进入编辑态，不能修改文本；
+  编辑中被设为只读会按“失焦提交”处理当前文本并退出编辑态；`OnLabelContext` 仍由宿主控制。
 - 标签态右键不弹系统菜单，而是触发 `OnLabelContext(Sender, X, Y)` 由宿主决定菜单；
-  编辑态右键走 `TEdit` 默认菜单。
-- 公开成员：`Text`、`OnCommit(Sender, NewText)`、`OnLabelContext(Sender, X, Y)`、
+  编辑态右键是内嵌 `TEdit` 的标准编辑菜单（剪切/复制/粘贴/全选等命令，不是数值预设列表）。
+- 公开成员：`Text`、`ReadOnly`、`OnCommit(Sender, NewText)`、`OnLabelContext(Sender, X, Y)`、
   `EditColor`、`EditBorderColor`（默认 `clWindow` / `clHighlight`）、`Editing`、
   `BeginEdit`、`CancelEdit`、`CommitText`。
 
@@ -243,6 +252,11 @@ dcc32 -B StControlsDsgn.dpk
 
 鼠标：左键点击进入编辑态（日期/时间同时定位到点击的槽位）；右键在日期/时间/星期上弹出对应分段菜单。
 鼠标悬停时高亮当前分段，并在右上角显示分段徽标（如“年”“毫秒”“星期”）。
+
+> 四个控件的发布属性 `ReadOnly: Boolean`（默认 `False`）为 `True` 时：上表所有会改值的按键
+> 与右键菜单全部失效（仅保留 `Ctrl+C` 复制与 `Tab` 切换焦点），鼠标点击只获取焦点，
+> 行内编辑的 `BeginEdit` 也无效；代码赋值（`Value` / `SetValue` / `Text`，星期控件的 `Clear`）
+> 不受影响。
 
 ---
 
@@ -285,9 +299,15 @@ brcc32 icons.rc
   `StControlsRun` 运行时包；发布程序时随附 `StControlsRun.bpl` 或改为静态链接均可。
 - **为什么星期控件的 `Value` 是数字字符串？** 便于 DFM 持久化与跨版本传递（`'0'`–`'7'` 为纯 ASCII）；
   界面显示请读取 `DisplayText` / `DayName`。
+- **为什么组件面板顺序不是“日期、星期、时间、编辑框”？** Delphi 7 会把组件面板各页的顺序
+  缓存在注册表 `HKCU\Software\Borland\Delphi\7.0\Palette`（值名 `StControls`）。若之前装过
+  旧版包，IDE 会沿用旧顺序并把新增控件追加到末尾，不会按 `RegisterComponents` 的新顺序重排。
+  解决：关闭 Delphi 7，删除该 `StControls` 值（或改为
+  `StDateEdit.TStDateEdit;StWeekEdit.TStWeekEdit;StTimeEdit.TStTimeEdit;InlineEdit_vcl.TInlineEdit;`），
+  再启动 IDE 即按注册顺序显示。全新安装无需处理。
 - **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
-  218 项断言（覆盖日期联动、闰年、菜单条目与点击、星期选择、时间预设、行内编辑提交/取消、
-  绘制与命中测试），两个版本均全部通过。
+  253 项断言（覆盖日期联动、闰年、菜单条目与点击、星期选择、时间预设、行内编辑提交/取消、
+  `ReadOnly` 只读行为、`Text` 跟随 `Name`、绘制与命中测试），两个版本均全部通过。
 
 ---
 

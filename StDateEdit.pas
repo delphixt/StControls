@@ -29,6 +29,7 @@ type
     FDigits: string;                 // 8 digits: YYYYMMDD
     FActive: Integer;                // active digit slot 0..7
     FSelAll, FEditing, FCaretVisible: Boolean;
+    FReadOnly: Boolean;              // ReadOnly: user input cannot change the value
     FSavedDigits: string;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStDateContextPopupEvent;
@@ -55,6 +56,7 @@ type
     function  SegmentOfSlot(Slot: Integer): Char;
     function  HintOfSegment(Seg: Char): string;
     procedure SetSlot(Slot: Integer);
+    procedure SetReadOnly(Value: Boolean);
     procedure SetCaret(B: Integer);
     procedure TypeDigit(Ch: Char);
     procedure DeleteAll;
@@ -95,6 +97,7 @@ type
   published
     { Design-time date value, format 'yyyy-mm-dd' (also 'yyyy/mm/dd' or 8 digits) }
     property Value: string read GetValue write SetValue;
+    property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
     property Font;
     property Align;
     property Anchors;
@@ -200,6 +203,7 @@ begin
   inherited Create(AOwner);
   FDigits := '00000000';             // initial 0000-00-00: nothing entered yet
   FActive := 0;
+  FReadOnly := False;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -305,6 +309,16 @@ begin
   FDigits := raw;
   if not IsValid then FDigits := '00000000';
   Render;
+end;
+
+procedure TStDateEdit.SetReadOnly(Value: Boolean);
+begin
+  if FReadOnly <> Value then
+  begin
+    FReadOnly := Value;
+    if FReadOnly and FEditing then LeaveEdit;
+    Render;
+  end;
 end;
 
 function TStDateEdit.IsValid: Boolean;
@@ -505,6 +519,7 @@ end;
 
 procedure TStDateEdit.ActivateEdit;
 begin
+  if FReadOnly then Exit;
   FEditing := True;
   FSelAll := True;
   FActive := 0;
@@ -692,6 +707,15 @@ begin
   K := Key;
   Ctrl := ssCtrl in Shift;
 
+  if FReadOnly then
+  begin
+    // read-only: allow copying the text only, ignore every editing key
+    if Ctrl and (K = Ord('C')) then
+      Clipboard.AsText := GetDisplayText;
+    Key := 0;
+    Exit;
+  end;
+
   // main keyboard digits
   if (K >= Ord('0')) and (K <= Ord('9')) and (not Ctrl) then
   begin
@@ -775,7 +799,7 @@ procedure TStDateEdit.DoEnter;
 begin
   inherited DoEnter;
   FCaretVisible := True;
-  FCaretTimer.Enabled := True;
+  FCaretTimer.Enabled := not FReadOnly;
   Invalidate;
 end;
 
@@ -792,13 +816,14 @@ begin
   if Button = mbLeft then
   begin
     FocusIfPossible;
+    if FReadOnly then Exit;
     if not FEditing then ActivateEdit
     else SetSlot(SlotAtX(X));
     Exit;
   end;
   if Button = mbRight then
   begin
-    ShowSegmentMenu(X, Y);
+    if not FReadOnly then ShowSegmentMenu(X, Y);
     Exit;
   end;
   inherited MouseDown(Button, Shift, X, Y);
