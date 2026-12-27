@@ -5,7 +5,7 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-none-2EA44F)](#多版本同源设计)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**GitHub：** <https://github.com/delphixt/SplitTimeEditPackages>　·　**Gitee：** <https://gitee.com/delphixt/SplitTimeEditPackages>
+**GitHub：** <https://github.com/delphixt/StControls>　·　**Gitee：** <https://gitee.com/delphixt/StControls>
 
 <p align="center">
   <a href="docs/poster.png"><img src="docs/poster.png" width="560" alt="StControls 宣传海报"></a>
@@ -74,7 +74,7 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 ## 目录结构
 
 ```text
-SplitTimeEditPackages/
+StControls/
 ├── StConsts.pas            # 界面字符串常量（Unicode / GBK 条件编译）
 ├── StDateEdit.pas          # TStDateEdit 日期控件
 ├── StWeekEdit.pas          # TStWeekEdit 星期控件
