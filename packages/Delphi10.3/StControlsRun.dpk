@@ -1,0 +1,40 @@
+package StControlsRun;
+
+{$ALIGN 8}
+{$ASSERTIONS ON}
+{$BOOLEVAL OFF}
+{$DEBUGINFO ON}
+{$EXTENDEDSYNTAX ON}
+{$IMPORTEDDATA ON}
+{$IOCHECKS ON}
+{$LOCALSYMBOLS ON}
+{$LONGSTRINGS ON}
+{$OPENSTRINGS ON}
+{$OPTIMIZATION ON}
+{$OVERFLOWCHECKS OFF}
+{$RANGECHECKS OFF}
+{$REFERENCEINFO ON}
+{$SAFEDIVIDE OFF}
+{$STACKFRAMES OFF}
+{$TYPEDADDRESS OFF}
+{$VARSTRINGCHECKS ON}
+{$WRITEABLECONST OFF}
+{$MINENUMSIZE 1}
+{$IMAGEBASE $400000}
+{$DEFINE RELEASE}
+
+{$DESCRIPTION 'StControls runtime package for Delphi 10.3 Rio (compiler 33.0): StDateEdit / StWeekEdit / StTimeEdit / InlineEdit'}
+{$IMPLICITBUILD ON}
+
+requires
+  rtl,
+  vcl;
+
+contains
+  StConsts in '..\..\StConsts.pas',
+  StDateEdit in '..\..\StDateEdit.pas',
+  StWeekEdit in '..\..\StWeekEdit.pas',
+  StTimeEdit in '..\..\StTimeEdit.pas',
+  InlineEdit_vcl in '..\..\InlineEdit_vcl.pas';
+
+end.

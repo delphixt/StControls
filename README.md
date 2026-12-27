@@ -1,0 +1,296 @@
+# StControls — Delphi VCL 日期 · 星期 · 时间 · 行内编辑 控件包
+
+[![Delphi](https://img.shields.io/badge/Delphi-7%20%7C%202007%20%7C%2010.3%20Rio%20%7C%2013-2F6FED)](#版本支持)
+[![VCL](https://img.shields.io/badge/VCL-Pure%20native%20drawing-2F6FED)](#控件一览)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-2EA44F)](#多版本同源设计)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**GitHub：** <https://github.com/delphixt/SplitTimeEditPackages>　·　**Gitee：** <https://gitee.com/delphixt/SplitTimeEditPackages>
+
+<p align="center">
+  <a href="docs/poster.png"><img src="docs/poster.png" width="560" alt="StControls 宣传海报"></a>
+</p>
+
+一套纯 VCL 自绘的 Delphi 输入控件：**日期 `TStDateEdit`、星期 `TStWeekEdit`、时间 `TStTimeEdit`、
+行内编辑 `TInlineEdit`**。统一的分段掩码外观与交互，**一份源码条件编译适配
+Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，安装后即出现在
+**StControls** 组件面板页签。
+
+![StControls 控件一览](docs/screens.png)
+
+---
+
+## 为什么选择 StControls
+
+| 优势 | 说明 |
+|---|---|
+| **分段掩码输入** | 日期 `0000-00-00`、星期 `星期○`、时间 `00:00:00,000`；未输入用占位符显示，底部标注当前分段（年/月/日、时/分/秒/毫秒、星期）。 |
+| **键盘全程可操作** | 数字直接键入、方向键 / Home / End 移动光标、Delete / Backspace 清零、Ctrl+A/C/X/V、Enter 提交、Esc 还原；星期控件还支持 ↑/↓ 循环切换。 |
+| **语义化右键菜单** | 年：近几年并加粗当前年；月：固定 1–12；日：按当月实际天数联动；时间：时/分/秒/毫秒预设值；星期：直接选择**星期一至星期日**。 |
+| **日期联动更聪明** | 修改年份或月份时，超出当月天数的“日”自动收敛到月末（`2026-01-31` 选 2 月 → `2026-02-28`；闰年 2024 → `2024-02-29`）。 |
+| **一套源码，四个版本** | 同一份 Pascal 源码通过 `{$IF RTLVersion ...}` 条件编译兼容四个 Delphi 版本；每个版本一份独立包目录（`.dpk` / `.dproj` / `build.bat`），不复制业务代码。 |
+| **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带四个 24×24 图标。 |
+| **对测试友好** | 每个控件都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`），方便写自动化回归测试。 |
+
+---
+
+## 控件一览
+
+组件面板 **StControls** 页签中的顺序为：**日期 → 星期 → 时间 → 编辑框**。
+
+| 顺序 | 控件 | 类名 | 单元 | 显示 / 说明 |
+|---|---|---|---|---|
+| 1 | 日期输入 | `TStDateEdit` | `StDateEdit.pas` | 掩码 `0000-00-00`；年 / 月 / 日三段联动，右键分段菜单 |
+| 2 | 星期输入 | `TStWeekEdit` | `StWeekEdit.pas` | 掩码 `星期○`；右键菜单列出 **星期一–星期日**，支持数字 1–7、↑/↓ 循环 |
+| 3 | 时间输入 | `TStTimeEdit` | `StTimeEdit.pas` | 掩码 `00:00:00,000`；时 / 分 / 秒 / 毫秒四段，右键预设值菜单 |
+| 4 | 行内编辑 | `TInlineEdit` | `InlineEdit_vcl.pas` | 标签态显示文本，单击进入编辑态，Enter / 失焦提交，Esc 取消 |
+
+公共单元：
+
+| 文件 | 说明 |
+|---|---|
+| `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII |
+| `StControlsReg.pas` | 注册单元：`RegisterComponents('StControls', [TStDateEdit, TStWeekEdit, TStTimeEdit, TInlineEdit])` |
+| `icons.rc` / `icons.res` | 组件面板图标资源：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT` |
+| `clock.bmp` / `date.bmp` / `week.bmp` / `edit.bmp` | 24×24 16 色图标位图，由 `gen_bmp.py` 生成 |
+| `gen_bmp.py` | 图标位图生成脚本（需 Python 3，无第三方依赖） |
+
+---
+
+## 版本支持
+
+| IDE | 编译器版本 | 包目录 | 构建文件 | 本仓库验证情况 |
+|---|---|---|---|---|
+| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 218 项断言全部通过 |
+| **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
+| **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 218 项断言全部通过 |
+
+> 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
+> 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
+
+---
+
+## 目录结构
+
+```text
+SplitTimeEditPackages/
+├── StConsts.pas            # 界面字符串常量（Unicode / GBK 条件编译）
+├── StDateEdit.pas          # TStDateEdit 日期控件
+├── StWeekEdit.pas          # TStWeekEdit 星期控件
+├── StTimeEdit.pas          # TStTimeEdit 时间控件
+├── InlineEdit_vcl.pas      # TInlineEdit 行内编辑控件
+├── StControlsReg.pas       # 组件注册（顺序：日期、星期、时间、行内编辑）
+├── icons.rc / icons.res    # 组件图标资源（4 个图标）
+├── clock.bmp date.bmp week.bmp edit.bmp
+├── gen_bmp.py              # 图标位图生成脚本
+├── docs/
+│   ├── poster.png          # 宣传海报
+│   └── screens.png         # 控件一览图（D7 实际渲染）
+├── packages/
+│   ├── Delphi7/            # StControlsRun.dpk、StControlsDsgn.dpk、build.bat
+│   ├── Delphi2007/         # 上述文件 + StControlsRun.dproj、StControlsDsgn.dproj
+│   ├── Delphi10.3/         # 上述文件 + .dproj
+│   └── Delphi13/           # 上述文件 + .dproj
+├── README.md
+└── .gitignore
+```
+
+---
+
+## 编译与安装
+
+每个版本的包目录内都有运行时包 `StControlsRun`（包含四个控件单元）与设计期包
+`StControlsDsgn`（只包含注册单元，`requires` 运行时包与 `designide`，编译产物带 `{$DESIGNONLY}`）。
+
+### 方式一：命令行一键编译
+
+```bat
+cd packages\Delphi7
+build.bat
+```
+
+- `build.bat` 会依次 `dcc32 -B StControlsRun.dpk`、`dcc32 -B StControlsDsgn.dpk`，
+  在**当前包目录**生成 `StControlsRun.bpl` / `StControlsDsgn.bpl`（以及 `.dcp`、`.dcu`）。
+- 默认使用各版本的标准安装路径；如你的 Delphi 安装在其他位置，可先设置环境变量覆盖：
+
+```bat
+set ST_DCC32=D:\Delphi\bin\dcc32.exe
+packages\Delphi13\build.bat
+```
+
+也可手动执行：
+
+```bat
+dcc32 -B StControlsRun.dpk
+dcc32 -B StControlsDsgn.dpk
+```
+
+### 方式二：在 IDE 中编译并安装
+
+**Delphi 7**
+
+1. 打开 `packages\Delphi7\StControlsRun.dpk` → **Project → Build**；
+2. 打开 `packages\Delphi7\StControlsDsgn.dpk` → **Project → Build**；
+3. 把生成的 `StControlsRun.bpl`、`StControlsRun.dcp`、`StControlsDsgn.bpl`
+   复制到 Delphi 7 的 `Projects\Bpl`（默认包输出 / DCP 搜索目录，例如
+   `C:\Program Files (x86)\Borland\Delphi7\Projects\Bpl`）；
+4. 启动 Delphi 7 → **Component → Install Packages → Add**，选择 `StControlsDsgn.bpl`；
+5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`。
+
+**Delphi 2007 / Delphi 10.3 Rio / Delphi 13**
+
+1. 打开对应目录下的 `StControlsRun.dproj`（或 `.dpk`）→ **Build**；
+2. 打开同目录的 `StControlsDsgn.dproj`（或 `.dpk`）→ **Build**，然后右键设计期包 →
+   **Install**（或 **Component → Install Packages → Add** 选择 `StControlsDsgn.bpl`）；
+3. 组件面板出现 **StControls** 页签，四个控件按“日期、星期、时间、编辑框”排列。
+
+> **找不到 designide**：设计期包需要 `designide`（IDE 自带）。请在 IDE 中编译，
+> 或确保 `dcc32` 能通过 `$(BDS)\lib\win32\release` 找到 `designide.dcp`。
+> **图标不显示**：确认包目录的相对路径 `..\..\icons.res` 可访问，且资源名为
+> `TSTDATEEDIT` / `TSTWEEKEDIT` / `TSTTIMEEDIT` / `TINLINEEDIT`。
+
+---
+
+## 控件详解
+
+### 1. `TStDateEdit` — 日期输入（`StDateEdit.pas`）
+
+- 掩码 `0000-00-00`，初始 `0000-00-00` 表示年、月、日均未输入（`00` 为合法“未输入”状态）。
+- 默认字体 `Consolas 22`，默认尺寸 `260 × 78`，配色与交互同 `TStTimeEdit`。
+- 公开成员：
+
+| 成员 | 说明 |
+|---|---|
+| `property Value: string` | 设计期可设置的日期，`'yyyy-mm-dd'`，也接受 `'yyyy/mm/dd'` 或 8 位数字串；写入非法日期会归零 |
+| `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略；`2023-02-29` 这类非法日期变为 `0000-00-00` |
+| `property DisplayText: string` | 当前显示文本，如 `2026-12-27`、`0000-00-00` |
+| `function AsDate: TDateTime` | 年、月、日齐全时返回 `TDateTime`，否则返回 `0` |
+| `property Year / Month / Day: Integer` | 各段数值，未输入为 `0` |
+| `function DayMenuCount: Integer` | “日”右键菜单的条目数：未输入月为 31，否则为当月实际天数（2 月平年 28 / 闰年 29） |
+| `property OnSegmentMenuPopup` | `procedure(Sender: TObject; Menu: TPopupMenu; X, Y: Integer; var Handled: Boolean)`；在菜单弹出前可增删条目，`Handled := True` 则接管不弹出 |
+| `property CaretSlot / Editing / SelStart / SelLength` | 当前槽位（0–7）、是否编辑中、选区信息（用于宿主集成） |
+
+- **右键菜单规则**：
+  - **年**：当前年往前 10 年到往后 5 年，共 16 项，当前年加粗；
+  - **月**：固定 1–12；
+  - **日**：未输入月（`00`）时列出 1–31；已输入月时列出当月实际天数
+    （2 月平年 28、闰年 29，按年位判断；4/6/9/11 月 30；其余 31）；
+  - 底部固定为 `—`、`清零`（只清当前段）、`全部清零`；
+  - 通过菜单改年或月后，若原“日”超出当月天数，会自动收敛到当月最后一天。
+
+### 2. `TStWeekEdit` — 星期输入（`StWeekEdit.pas`）
+
+- 显示为 `星期○`（未选）或 `星期一` … `星期日`；默认字体 `Microsoft YaHei UI 22`，默认尺寸 `190 × 78`。
+- **右键菜单**：固定列出 **星期一、星期二、星期三、星期四、星期五、星期六、星期日**
+  （当前选中项加粗），底部分隔符 + `清零`。
+- 公开成员：
+
+| 成员 | 说明 |
+|---|---|
+| `property Value: string` | 设计期值 `'0'`–`'7'`：`0` = 未选，`1` = 星期一 … `7` = 星期日 |
+| `procedure SetValue(const S: string)` | 接受 `'0'`–`'7'`、`''`、占位符 `○`、`星期一`…`星期日`、`周一`…`周日`、单字 `一`…`日`（`天` 也视为星期日）；无法识别则忽略 |
+| `property DisplayText: string` | `星期○` 或 `星期一`…`星期日` |
+| `property DayOfWeek: Integer` | `0` 未选；`1` 星期一 … `7` 星期日 |
+| `property DayName: string` | `星期一`…`星期日`，未选时为空串 |
+| `procedure Clear` | 清空为 `星期○` |
+| `property OnSegmentMenuPopup` | 同日期控件签名，可接管/扩展右键菜单 |
+
+- **键盘**：`0` 清空；`1`–`7` 直接对应周一至周日（主键盘与小键盘均可）；
+  `↑` / `↓` 前一天 / 后一天循环（未选时 `↑` → 星期一、`↓` → 星期日）；
+  `Delete` / `Backspace` 清空；`Enter` 提交、`Esc` 还原；`Ctrl+A/C/X/V` 同其他控件。
+
+### 3. `TStTimeEdit` — 时间输入（`StTimeEdit.pas`）
+
+- 掩码 `00:00:00,000`（时:分:秒,毫秒），默认值 `22:30:00,000`；默认字体 `Consolas 22`，默认尺寸 `300 × 78`。
+- 公开成员：
+
+| 成员 | 说明 |
+|---|---|
+| `property Value: string` | `'hh:mm:ss,mmm'` 或 9 位数字串；越界时间（如 `24:00:00,000`）归零为 `00:00:00,000` |
+| `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略 |
+| `property DisplayText: string` | 当前显示文本 |
+| `function AsMilliseconds: Int64` | 自 `00:00:00,000` 起的毫秒数 |
+| `property OnSegmentMenuPopup` | 同日期控件签名 |
+
+- **右键预设菜单**：
+  - **时**：1、2、3、4、5；
+  - **分 / 秒**：1–10、15、20、25、30、35、40、45、50、55；
+  - **毫秒**：100、200 … 900；
+  - 底部 `清零`（只清当前段）与 `全部清零`。
+
+### 4. `TInlineEdit` — 行内编辑（`InlineEdit_vcl.pas`）
+
+- 标签态自绘 `Text`；单击（或调用 `BeginEdit`）显示内嵌 `TEdit` 并全选文本；
+  `Enter` 或失焦提交，`Esc` 取消并还原，`CancelEdit` 取消，`CommitText(S)` 直接提交。
+- 标签态右键不弹系统菜单，而是触发 `OnLabelContext(Sender, X, Y)` 由宿主决定菜单；
+  编辑态右键走 `TEdit` 默认菜单。
+- 公开成员：`Text`、`OnCommit(Sender, NewText)`、`OnLabelContext(Sender, X, Y)`、
+  `EditColor`、`EditBorderColor`（默认 `clWindow` / `clHighlight`）、`Editing`、
+  `BeginEdit`、`CancelEdit`、`CommitText`。
+
+### 通用键盘操作
+
+| 按键 | 日期 / 时间 | 星期 |
+|---|---|---|
+| 数字键（含小键盘） | 在当前槽位键入；超出范围（如 2 月 30 日、24 时）被拒绝 | `0` 清空；`1`–`7` 选择周一至周日 |
+| `←` `→` `Home` `End` | 在数字槽间移动光标 | 退出“全选”状态，光标落在星期字符前 |
+| `Delete` `Backspace` | 全选时全部清零，否则清零当前槽（Backspace 同时左移一槽） | 清空星期 |
+| `↑` `↓` | — | 前一天 / 后一天循环 |
+| `Enter` / `Esc` | 提交 / 还原进入编辑前的值 | 同左 |
+| `Ctrl+A` `C` `X` `V` | 全选 / 复制 / 剪切 / 粘贴（粘贴经 `SetValue` 解析） | 同左 |
+| `Tab` | 交给 VCL 切换焦点 | 同左 |
+
+鼠标：左键点击进入编辑态（日期/时间同时定位到点击的槽位）；右键在日期/时间/星期上弹出对应分段菜单。
+鼠标悬停时高亮当前分段，并在右上角显示分段徽标（如“年”“毫秒”“星期”）。
+
+---
+
+## 多版本同源设计
+
+- **源码只在根目录存一份**，`.pas` 全部为纯 ASCII（英文注释），在任意 Windows 代码页下都能被
+  D7 与新版 Delphi 正确读取；中文界面字符串集中在 `StConsts.pas`：
+  - `RTLVersion >= 20.0`（Delphi 2009+）：使用 Unicode 码点字面量（如 `#$5E74` = 年）；
+  - 否则（Delphi 7 / 2007）：使用 GBK（CP936）字节字面量（如 `#$C4#$EA` = 年）。
+- **条件编译点**：
+  - 单元引用：`RTLVersion >= 23.0`（XE2+）使用 `Winapi.Windows` / `Vcl.Controls` 等命名空间单元，
+    旧版使用 `Windows` / `Controls`；因此新版 `dcc32` 无需额外 `-NS` 参数即可直接编译；
+  - `OnMouseEnter` / `OnMouseLeave` 发布属性：`RTLVersion >= 18.0`（Delphi 2006+）才发布，D7 自动省略；
+  - 时间控件预设值使用 `SetLength` + 逐项赋值，不使用 D7 不支持的动态数组字面量。
+- **包目录分离**：`packages/Delphi7`、`packages/Delphi2007`、`packages/Delphi10.3`、`packages/Delphi13`
+  各自拥有同名 `StControlsRun` / `StControlsDsgn` 包工程与 `build.bat`，通过 `..\..\*.pas`
+  引用根目录源码；编译产物留在各自目录，互不干扰，也不会污染源码目录。
+
+---
+
+## 图标资源
+
+四个 24×24 16 色位图由 `gen_bmp.py` 生成（`clock.bmp` 时钟、`date.bmp` 日历、
+`week.bmp` 星期条、`edit.bmp` 编辑标签），再由资源脚本 `icons.rc` 编译为 `icons.res`：
+
+```bat
+python gen_bmp.py
+brcc32 icons.rc
+```
+
+`icons.rc` 的资源名必须与组件类名大写一致：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT`。
+
+---
+
+## 常见问题
+
+- **能否把 A 版本编译的 `.bpl` 拷到 B 版本使用？** 不能。Delphi 各版本的包格式不兼容，请用对应
+  `packages/<版本>/` 重新编译。
+- **运行时包链接还是静态链接？** 安装设计期包后，把控件拖到窗体时 IDE 会提示加入
+  `StControlsRun` 运行时包；发布程序时随附 `StControlsRun.bpl` 或改为静态链接均可。
+- **为什么星期控件的 `Value` 是数字字符串？** 便于 DFM 持久化与跨版本传递（`'0'`–`'7'` 为纯 ASCII）；
+  界面显示请读取 `DisplayText` / `DayName`。
+- **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
+  218 项断言（覆盖日期联动、闰年、菜单条目与点击、星期选择、时间预设、行内编辑提交/取消、
+  绘制与命中测试），两个版本均全部通过。
+
+---
+
+## 许可
+
+[MIT License](LICENSE)。可自由用于商业与非商业项目。
