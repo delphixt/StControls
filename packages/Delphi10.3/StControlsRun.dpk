@@ -32,6 +32,7 @@ requires
 
 contains
   StConsts in '..\..\StConsts.pas',
+  StMenuItems in '..\..\StMenuItems.pas',
   StDateEdit in '..\..\StDateEdit.pas',
   StWeekEdit in '..\..\StWeekEdit.pas',
   StTimeEdit in '..\..\StTimeEdit.pas',

@@ -11,13 +11,13 @@ uses
   Winapi.Windows, Winapi.Messages,
   System.Classes, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.Forms, Vcl.Menus, Vcl.Graphics, Vcl.ExtCtrls, Vcl.Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$ELSE}
 uses
   Windows, Messages,
   Classes, SysUtils, Types,
   Controls, Forms, Menus, Graphics, ExtCtrls, Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$IFEND}
 
 type
@@ -33,6 +33,8 @@ type
     FSavedDigits: string;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStDateContextPopupEvent;
+    FYearItems, FMonthItems, FDayItems: TStIntMenuItems;
+    FShowClear, FShowClearAll: Boolean;
     FCaretTimer: TTimer;
     FHotSeg: Char;                   // 'y' = year, 'm' = month, 'd' = day, #0 = none
     FBound: array[0..10] of Integer; // 11 character boundaries
@@ -57,6 +59,12 @@ type
     function  HintOfSegment(Seg: Char): string;
     procedure SetSlot(Slot: Integer);
     procedure SetReadOnly(Value: Boolean);
+    procedure SetYearItems(Value: TStIntMenuItems);
+    procedure SetMonthItems(Value: TStIntMenuItems);
+    procedure SetDayItems(Value: TStIntMenuItems);
+    function  IsYearItemsStored: Boolean;
+    function  IsMonthItemsStored: Boolean;
+    function  IsDayItemsStored: Boolean;
     procedure SetCaret(B: Integer);
     procedure TypeDigit(Ch: Char);
     procedure DeleteAll;
@@ -98,6 +106,17 @@ type
     { Design-time date value, format 'yyyy-mm-dd' (also 'yyyy/mm/dd' or 8 digits) }
     property Value: string read GetValue write SetValue;
     property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    { Context menu options: show "clear" / "clear all" entries }
+    property ShowClear: Boolean read FShowClear write FShowClear default True;
+    property ShowClearAll: Boolean read FShowClearAll write FShowClearAll default True;
+    { Custom integer presets per segment. Leave a list empty to use the
+      built-in dynamic list; a non-empty list replaces it. }
+    property YearMenuItems: TStIntMenuItems read FYearItems write SetYearItems
+      stored IsYearItemsStored;
+    property MonthMenuItems: TStIntMenuItems read FMonthItems write SetMonthItems
+      stored IsMonthItemsStored;
+    property DayMenuItems: TStIntMenuItems read FDayItems write SetDayItems
+      stored IsDayItemsStored;
     property Font;
     property Align;
     property Anchors;
@@ -204,6 +223,8 @@ begin
   FDigits := '00000000';             // initial 0000-00-00: nothing entered yet
   FActive := 0;
   FReadOnly := False;
+  FShowClear := True;
+  FShowClearAll := True;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -215,6 +236,9 @@ begin
   Font.Size := 22;
   Font.Style := [];
   FPopup := TPopupMenu.Create(Self);
+  FYearItems := TStIntMenuItems.Create(Self, 1, 9999, CurrentYear);
+  FMonthItems := TStIntMenuItems.Create(Self, 1, 12, 1);
+  FDayItems := TStIntMenuItems.Create(Self, 1, 31, 1);
   FCaretTimer := TTimer.Create(Self);
   FCaretTimer.Interval := 530;
   FCaretTimer.Enabled := False;
@@ -232,8 +256,41 @@ end;
 destructor TStDateEdit.Destroy;
 begin
   FCaretTimer.Enabled := False;
+  FYearItems.Free;
+  FMonthItems.Free;
+  FDayItems.Free;
   FPopup.Free;
   inherited Destroy;
+end;
+
+procedure TStDateEdit.SetYearItems(Value: TStIntMenuItems);
+begin
+  FYearItems.Assign(Value);
+end;
+
+procedure TStDateEdit.SetMonthItems(Value: TStIntMenuItems);
+begin
+  FMonthItems.Assign(Value);
+end;
+
+procedure TStDateEdit.SetDayItems(Value: TStIntMenuItems);
+begin
+  FDayItems.Assign(Value);
+end;
+
+function TStDateEdit.IsYearItemsStored: Boolean;
+begin
+  Result := FYearItems.Count > 0;
+end;
+
+function TStDateEdit.IsMonthItemsStored: Boolean;
+begin
+  Result := FMonthItems.Count > 0;
+end;
+
+function TStDateEdit.IsDayItemsStored: Boolean;
+begin
+  Result := FDayItems.Count > 0;
 end;
 
 procedure TStDateEdit.CaretTick(Sender: TObject);
@@ -862,7 +919,7 @@ var
   P: TPoint;
   Handled: Boolean;
 
-  procedure AddItem(const ACaption: string; AValue: Integer);
+  procedure AddItem(const ACaption: string; AValue: Integer; ABold: Boolean);
   var
     Item: TMenuItem;
   begin
@@ -870,7 +927,20 @@ var
     Item.Caption := ACaption;
     Item.Tag := Ord(Seg) * MENU_TAG_BASE + AValue;
     Item.OnClick := PresetClick;
+    Item.Default := ABold;
     FPopup.Items.Add(Item);
+  end;
+
+  procedure AddCustom(AList: TStIntMenuItems; AMax, ACurrent: Integer);
+  var
+    J, V: Integer;
+  begin
+    for J := 0 to AList.Count - 1 do
+    begin
+      V := AList.Items[J].Value;
+      if (V >= 1) and (V <= AMax) then
+        AddItem(IntToStr(V), V, (ACurrent > 0) and (V = ACurrent));
+    end;
   end;
 
 begin
@@ -880,44 +950,57 @@ begin
   case Seg of
     'y':
       begin
-        // year: recent years (current - YEARS_BACK .. current + YEARS_AHEAD)
-        CurYear := CurrentYear;
-        FirstYear := CurYear - YEARS_BACK;
-        if FirstYear < 0 then FirstYear := 0;
-        for i := FirstYear to CurYear + YEARS_AHEAD do
+        // custom year list, or recent years (current - 10 .. current + 5)
+        if FYearItems.Count > 0 then
+          AddCustom(FYearItems, 9999, Year)
+        else
         begin
-          AddItem(IntToStr(i), i);
-          if i = CurYear then
-            FPopup.Items[FPopup.Items.Count - 1].Default := True; // bold
+          CurYear := CurrentYear;
+          FirstYear := CurYear - YEARS_BACK;
+          if FirstYear < 0 then FirstYear := 0;
+          for i := FirstYear to CurYear + YEARS_AHEAD do
+            AddItem(IntToStr(i), i, i = CurYear);
         end;
       end;
     'm':
       begin
-        // month: always 1..12
-        for i := 1 to 12 do
-          AddItem(IntToStr(i), i);
+        // custom month list, or always 1..12
+        if FMonthItems.Count > 0 then
+          AddCustom(FMonthItems, 12, Month)
+        else
+          for i := 1 to 12 do
+            AddItem(IntToStr(i), i, False);
       end;
     'd':
       begin
-        // day: 1..31 without a month, otherwise the real days of that month
-        // (February 28 or 29 in a leap year, April 30, ...)
+        // custom day list, or the real days of the entered month
         MaxDay := DayMenuCount;
-        for i := 1 to MaxDay do
-          AddItem(IntToStr(i), i);
+        if FDayItems.Count > 0 then
+          AddCustom(FDayItems, MaxDay, Day)
+        else
+          for i := 1 to MaxDay do
+            AddItem(IntToStr(i), i, False);
       end;
   end;
 
-  It := TMenuItem.Create(FPopup);
-  It.Caption := '-';
-  FPopup.Items.Add(It);
+  if FShowClear or FShowClearAll then
+  begin
+    It := TMenuItem.Create(FPopup);
+    It.Caption := '-';
+    FPopup.Items.Add(It);
 
-  AddItem(StMenuClear, 0);
+    if FShowClear then
+      AddItem(StMenuClear, 0, False);
 
-  It := TMenuItem.Create(FPopup);
-  It.Caption := StMenuClearAll;
-  It.Tag := -2;
-  It.OnClick := PresetClick;
-  FPopup.Items.Add(It);
+    if FShowClearAll then
+    begin
+      It := TMenuItem.Create(FPopup);
+      It.Caption := StMenuClearAll;
+      It.Tag := -2;
+      It.OnClick := PresetClick;
+      FPopup.Items.Add(It);
+    end;
+  end;
 
   Handled := False;
   if Assigned(FOnSegmentMenuPopup) then

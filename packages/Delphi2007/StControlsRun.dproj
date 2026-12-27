@@ -18,6 +18,7 @@
       <MainSource>MainSource</MainSource>
     </DelphiCompile>
     <DCCReference Include="..\..\StConsts.pas"/>
+    <DCCReference Include="..\..\StMenuItems.pas"/>
     <DCCReference Include="..\..\StDateEdit.pas"/>
     <DCCReference Include="..\..\StWeekEdit.pas"/>
     <DCCReference Include="..\..\StTimeEdit.pas"/>

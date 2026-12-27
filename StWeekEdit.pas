@@ -15,13 +15,13 @@ uses
   Winapi.Windows, Winapi.Messages,
   System.Classes, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.Forms, Vcl.Menus, Vcl.Graphics, Vcl.ExtCtrls, Vcl.Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$ELSE}
 uses
   Windows, Messages,
   Classes, SysUtils, Types,
   Controls, Forms, Menus, Graphics, ExtCtrls, Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$IFEND}
 
 type
@@ -36,6 +36,8 @@ type
     FSavedDay: Integer;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStWeekContextPopupEvent;
+    FWeekItems: TStIntMenuItems;
+    FShowClear: Boolean;
     FCaretTimer: TTimer;
     FHotSeg: Char;                   // 'w' = weekday text, #0 = none
     FBound: array[0..3] of Integer;  // text boundaries (0, 2, 3 are used)
@@ -56,6 +58,8 @@ type
     procedure ApplyPreset(Value: Integer);
     procedure StepDay(Delta: Integer);
     procedure SetReadOnly(Value: Boolean);
+    procedure SetWeekItems(Value: TStIntMenuItems);
+    function  IsWeekItemsStored: Boolean;
     procedure ActivateEdit;
     procedure LeaveEdit;
     procedure RevertEdit;
@@ -92,6 +96,12 @@ type
       (with prefix) or the single day character. }
     property Value: string read GetValue write SetValue;
     property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    { Context menu option: show the "clear" entry }
+    property ShowClear: Boolean read FShowClear write FShowClear default True;
+    { Custom weekday presets (1 = Monday .. 7 = Sunday). Leave empty to use
+      the built-in Monday..Sunday list; a non-empty list replaces it. }
+    property WeekMenuItems: TStIntMenuItems read FWeekItems write SetWeekItems
+      stored IsWeekItemsStored;
     property Font;
     property Align;
     property Anchors;
@@ -218,6 +228,7 @@ begin
   inherited Create(AOwner);
   FDay := 0;
   FReadOnly := False;
+  FShowClear := True;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -229,6 +240,7 @@ begin
   Font.Size := 22;
   Font.Style := [];
   FPopup := TPopupMenu.Create(Self);
+  FWeekItems := TStIntMenuItems.Create(Self, 1, 7, 1);
   FCaretTimer := TTimer.Create(Self);
   FCaretTimer.Interval := 530;
   FCaretTimer.Enabled := False;
@@ -246,8 +258,19 @@ end;
 destructor TStWeekEdit.Destroy;
 begin
   FCaretTimer.Enabled := False;
+  FWeekItems.Free;
   FPopup.Free;
   inherited Destroy;
+end;
+
+procedure TStWeekEdit.SetWeekItems(Value: TStIntMenuItems);
+begin
+  FWeekItems.Assign(Value);
+end;
+
+function TStWeekEdit.IsWeekItemsStored: Boolean;
+begin
+  Result := FWeekItems.Count > 0;
 end;
 
 procedure TStWeekEdit.CaretTick(Sender: TObject);
@@ -710,33 +733,51 @@ end;
 
 procedure TStWeekEdit.ShowSegmentMenu(X, Y: Integer);
 var
-  i: Integer;
+  i, V: Integer;
   It: TMenuItem;
   P: TPoint;
   Handled: Boolean;
+
+  procedure AddDay(ADay: Integer);
+  var
+    Item: TMenuItem;
+  begin
+    Item := TMenuItem.Create(FPopup);
+    Item.Caption := StWeekPrefix + DayCharOf(ADay);
+    Item.Tag := Ord('w') * MENU_TAG_BASE + ADay;
+    Item.OnClick := PresetClick;
+    if ADay = FDay then Item.Default := True;   // current selection in bold
+    FPopup.Items.Add(Item);
+  end;
+
 begin
   FPopup.Items.Clear;
 
-  // Monday .. Sunday
-  for i := 1 to 7 do
+  // custom weekday list, or the built-in Monday .. Sunday list
+  if FWeekItems.Count > 0 then
+  begin
+    for i := 0 to FWeekItems.Count - 1 do
+    begin
+      V := FWeekItems.Items[i].Value;
+      if (V >= 1) and (V <= 7) then AddDay(V);
+    end;
+  end
+  else
+    for i := 1 to 7 do
+      AddDay(i);
+
+  if FShowClear then
   begin
     It := TMenuItem.Create(FPopup);
-    It.Caption := StWeekPrefix + DayCharOf(i);
-    It.Tag := Ord('w') * MENU_TAG_BASE + i;
+    It.Caption := '-';
+    FPopup.Items.Add(It);
+
+    It := TMenuItem.Create(FPopup);
+    It.Caption := StMenuClear;
+    It.Tag := Ord('w') * MENU_TAG_BASE;
     It.OnClick := PresetClick;
-    if i = FDay then It.Default := True;   // current selection in bold
     FPopup.Items.Add(It);
   end;
-
-  It := TMenuItem.Create(FPopup);
-  It.Caption := '-';
-  FPopup.Items.Add(It);
-
-  It := TMenuItem.Create(FPopup);
-  It.Caption := StMenuClear;
-  It.Tag := Ord('w') * MENU_TAG_BASE;
-  It.OnClick := PresetClick;
-  FPopup.Items.Add(It);
 
   Handled := False;
   if Assigned(FOnSegmentMenuPopup) then

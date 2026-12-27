@@ -27,6 +27,7 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 | **分段掩码输入** | 日期 `0000-00-00`、星期 `星期○`、时间 `00:00:00,000`；未输入用占位符显示，底部标注当前分段（年/月/日、时/分/秒/毫秒、星期）。 |
 | **键盘全程可操作** | 数字直接键入、方向键 / Home / End 移动光标、Delete / Backspace 清零、Ctrl+A/C/X/V、Enter 提交、Esc 还原；星期控件还支持 ↑/↓ 循环切换。 |
 | **语义化右键菜单** | 年：近几年并加粗当前年；月：固定 1–12；日：按当月实际天数联动；时间：时/分/秒/毫秒预设值；星期：直接选择**星期一至星期日**。 |
+| **右键菜单可配置** | 每个分段提供整数预设集合属性（`YearMenuItems`、`WeekMenuItems`、`HourMenuItems` 等，设计期在对象观察器里直接编辑）；`ShowClear` / `ShowClearAll` 可隐藏清零项；留空则自动使用内置智能列表。 |
 | **日期联动更聪明** | 修改年份或月份时，超出当月天数的“日”自动收敛到月末（`2026-01-31` 选 2 月 → `2026-02-28`；闰年 2024 → `2024-02-29`）。 |
 | **一套源码，四个版本** | 同一份 Pascal 源码通过 `{$IF RTLVersion ...}` 条件编译兼容四个 Delphi 版本；每个版本一份独立包目录（`.dpk` / `.dproj` / `build.bat`），不复制业务代码。 |
 | **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带四个 24×24 图标。 |
@@ -50,6 +51,7 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 | 文件 | 说明 |
 |---|---|
 | `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII |
+| `StMenuItems.pas` | `TStIntMenuItems` / `TStIntMenuItem`：右键菜单自定义整数预设集合（仅依赖 `Classes`，D7–D13 同源） |
 | `StControlsReg.pas` | 注册单元：`RegisterComponents('StControls', [TStDateEdit, TStWeekEdit, TStTimeEdit, TInlineEdit])` |
 | `icons.rc` / `icons.res` | 组件面板图标资源：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT` |
 | `clock.bmp` / `date.bmp` / `week.bmp` / `edit.bmp` | 24×24 16 色图标位图，由 `gen_bmp.py` 生成 |
@@ -61,10 +63,10 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 
 | IDE | 编译器版本 | 包目录 | 构建文件 | 本仓库验证情况 |
 |---|---|---|---|---|
-| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 253 项断言全部通过 |
+| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 363 项断言全部通过 |
 | **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
 | **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
-| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 253 项断言全部通过 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 363 项断言全部通过 |
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
@@ -76,6 +78,7 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 ```text
 StControls/
 ├── StConsts.pas            # 界面字符串常量（Unicode / GBK 条件编译）
+├── StMenuItems.pas         # 右键菜单自定义整数预设集合（TStIntMenuItems）
 ├── StDateEdit.pas          # TStDateEdit 日期控件
 ├── StWeekEdit.pas          # TStWeekEdit 星期控件
 ├── StTimeEdit.pas          # TStTimeEdit 时间控件
@@ -165,6 +168,8 @@ dcc32 -B StControlsDsgn.dpk
 |---|---|
 | `property Value: string` | 设计期可设置的日期，`'yyyy-mm-dd'`，也接受 `'yyyy/mm/dd'` 或 8 位数字串；写入非法日期会归零 |
 | `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略键盘录入/删除/粘贴与右键菜单，鼠标点击只聚焦不进入编辑态；仍可用 `Ctrl+C` 复制，代码 `SetValue` 不受限；编辑中被设为只读会退出编辑态 |
+| `property ShowClear / ShowClearAll: Boolean` | 默认均为 `True`，控制菜单底部是否显示 `清零` / `全部清零`（两项都隐藏时，其前面的分隔符也不显示） |
+| `property YearMenuItems / MonthMenuItems / DayMenuItems: TStIntMenuItems` | 自定义各段整数预设，集合项仅含 `Value: Integer`。留空 = 使用内置动态列表；非空则替换内置列表。年份范围 1–9999、月份 1–12、日 1–31，越界自动收敛；自定义“日”仍按当前年月过滤（2 月里 30、31 不显示）。未自定义时不写入 DFM |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略；`2023-02-29` 这类非法日期变为 `0000-00-00` |
 | `property DisplayText: string` | 当前显示文本，如 `2026-12-27`、`0000-00-00` |
 | `function AsDate: TDateTime` | 年、月、日齐全时返回 `TDateTime`，否则返回 `0` |
@@ -173,25 +178,27 @@ dcc32 -B StControlsDsgn.dpk
 | `property OnSegmentMenuPopup` | `procedure(Sender: TObject; Menu: TPopupMenu; X, Y: Integer; var Handled: Boolean)`；在菜单弹出前可增删条目，`Handled := True` 则接管不弹出 |
 | `property CaretSlot / Editing / SelStart / SelLength` | 当前槽位（0–7）、是否编辑中、选区信息（用于宿主集成） |
 
-- **右键菜单规则**：
+- **右键菜单规则**（以下为未自定义时的内置列表；可用 `YearMenuItems` 等集合属性替换，见“右键菜单自定义”）：
   - **年**：当前年往前 10 年到往后 5 年，共 16 项，当前年加粗；
   - **月**：固定 1–12；
   - **日**：未输入月（`00`）时列出 1–31；已输入月时列出当月实际天数
     （2 月平年 28、闰年 29，按年位判断；4/6/9/11 月 30；其余 31）；
-  - 底部固定为 `—`、`清零`（只清当前段）、`全部清零`；
+  - 底部默认为 `—`、`清零`（只清当前段）、`全部清零`，可用 `ShowClear` / `ShowClearAll` 隐藏；
   - 通过菜单改年或月后，若原“日”超出当月天数，会自动收敛到当月最后一天。
 
 ### 2. `TStWeekEdit` — 星期输入（`StWeekEdit.pas`）
 
 - 显示为 `星期○`（未选）或 `星期一` … `星期日`；默认字体 `Microsoft YaHei UI 22`，默认尺寸 `190 × 78`。
-- **右键菜单**：固定列出 **星期一、星期二、星期三、星期四、星期五、星期六、星期日**
-  （当前选中项加粗），底部分隔符 + `清零`。
+- **右键菜单**：默认为 **星期一、星期二、星期三、星期四、星期五、星期六、星期日**
+  （当前选中项加粗），底部分隔符 + `清零`；可用 `WeekMenuItems` 自定义预设、用 `ShowClear` 隐藏清零项。
 - 公开成员：
 
 | 成员 | 说明 |
 |---|---|
 | `property Value: string` | 设计期值 `'0'`–`'7'`：`0` = 未选，`1` = 星期一 … `7` = 星期日 |
 | `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略数字键入、`↑`/`↓`、`Delete`/`Backspace` 与右键菜单，点击只聚焦；仍可用 `Ctrl+C` 复制，代码 `SetValue` / `Clear` 不受限 |
+| `property ShowClear: Boolean` | 默认 `True`，控制是否显示菜单底部的分隔符与 `清零` |
+| `property WeekMenuItems: TStIntMenuItems` | 自定义星期预设，`Value` 范围 1–7（1 = 星期一 … 7 = 星期日），越界自动收敛；留空 = 使用内置星期一至星期日列表。菜单文字仍显示 `星期一`…`星期日`，当前值加粗 |
 | `procedure SetValue(const S: string)` | 接受 `'0'`–`'7'`、`''`、占位符 `○`、`星期一`…`星期日`、`周一`…`周日`、单字 `一`…`日`（`天` 也视为星期日）；无法识别则忽略 |
 | `property DisplayText: string` | `星期○` 或 `星期一`…`星期日` |
 | `property DayOfWeek: Integer` | `0` 未选；`1` 星期一 … `7` 星期日 |
@@ -212,16 +219,18 @@ dcc32 -B StControlsDsgn.dpk
 |---|---|
 | `property Value: string` | `'hh:mm:ss,mmm'` 或 9 位数字串；越界时间（如 `24:00:00,000`）归零为 `00:00:00,000` |
 | `property ReadOnly: Boolean` | 只读，默认 `False`。为 `True` 时忽略键盘录入/删除/粘贴与右键菜单，点击只聚焦；仍可用 `Ctrl+C` 复制，代码 `SetValue` 不受限 |
+| `property ShowClear / ShowClearAll: Boolean` | 默认均为 `True`，控制各段菜单底部是否显示 `清零` / `全部清零`（两项都隐藏时，分隔符也不显示） |
+| `property HourMenuItems / MinuteMenuItems / SecondMenuItems / MillisecondMenuItems: TStIntMenuItems` | 自定义各段整数预设，集合项仅含 `Value: Integer`。范围：时 0–23、分/秒 0–59、毫秒 0–999，越界自动收敛；留空 = 使用内置预设列表，非空则替换 |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略 |
 | `property DisplayText: string` | 当前显示文本 |
 | `function AsMilliseconds: Int64` | 自 `00:00:00,000` 起的毫秒数 |
 | `property OnSegmentMenuPopup` | 同日期控件签名 |
 
-- **右键预设菜单**：
+- **右键预设菜单**（以下为内置列表，可用各段 `*MenuItems` 替换为自定义整数预设）：
   - **时**：1、2、3、4、5；
   - **分 / 秒**：1–10、15、20、25、30、35、40、45、50、55；
   - **毫秒**：100、200 … 900；
-  - 底部 `清零`（只清当前段）与 `全部清零`。
+  - 底部 `清零`（只清当前段）与 `全部清零`，可用 `ShowClear` / `ShowClearAll` 隐藏。
 
 ### 4. `TInlineEdit` — 行内编辑（`InlineEdit_vcl.pas`）
 
@@ -257,6 +266,57 @@ dcc32 -B StControlsDsgn.dpk
 > 与右键菜单全部失效（仅保留 `Ctrl+C` 复制与 `Tab` 切换焦点），鼠标点击只获取焦点，
 > 行内编辑的 `BeginEdit` 也无效；代码赋值（`Value` / `SetValue` / `Text`，星期控件的 `Clear`）
 > 不受影响。
+
+### 右键菜单自定义（日期 / 星期 / 时间）
+
+三个带分段菜单的控件都把数值预设项与清零项做成了**发布属性**，全部可在设计期通过对象观察器配置：
+
+| 控件 | 数值预设集合属性 | 单项类型与范围 | 清零开关 |
+|---|---|---|---|
+| `TStDateEdit` | `YearMenuItems`、`MonthMenuItems`、`DayMenuItems` | `TStIntMenuItem.Value: Integer`；年 1–9999、月 1–12、日 1–31 | `ShowClear`、`ShowClearAll` |
+| `TStWeekEdit` | `WeekMenuItems` | `TStIntMenuItem.Value: Integer`；1–7（1 = 星期一 … 7 = 星期日） | `ShowClear` |
+| `TStTimeEdit` | `HourMenuItems`、`MinuteMenuItems`、`SecondMenuItems`、`MillisecondMenuItems` | `TStIntMenuItem.Value: Integer`；时 0–23、分/秒 0–59、毫秒 0–999 | `ShowClear`、`ShowClearAll` |
+
+- **只能填整数**：集合项只发布 `Value: Integer`，对象观察器里只能输入整数；超出该段合法范围时
+  自动收敛到最近边界（例如月份填 `13` 变 `12`、毫秒填 `-1` 变 `0`）。
+- **留空 = 使用内置列表**：集合为空时保持原有动态菜单（年份“今年−10 ~ 今年+5”、日期按当月天数、
+  时间预设值、星期固定星期一至星期日），且集合内容不会写入 DFM；一旦添加了项，该段菜单只显示
+  自定义列表，顺序即添加（或插入）顺序。自定义“日”列表仍按当前年月过滤，如 2 月里的 `30`、`31`
+  不显示。
+- **当前值加粗**：自定义列表中与当前段值相同的项以粗体显示（星期控件同样如此）。
+- **清零 / 全部清零的处理**：清零是动作而不是数值，不放进整数集合，由控件在菜单底部按开关自动追加。
+  `ShowClear` 控制 `清零`（日期/时间只清当前段，星期为清空），`ShowClearAll` 控制 `全部清零`
+  （日期/时间），默认均为 `True`；隐藏后对应项不出现，两项都隐藏时前面的分隔符也不显示。
+  星期控件只有星期一个字段，`清零` 即清空全部，因此只提供 `ShowClear`。
+- **运行时示例**：
+
+```pascal
+// 日期：年份只保留三年，并隐藏“清零”
+StDateEdit1.YearMenuItems.Clear;
+StDateEdit1.YearMenuItems.Add.Value := 2026;
+StDateEdit1.YearMenuItems.Add.Value := 2027;
+StDateEdit1.YearMenuItems.Add.Value := 2028;
+StDateEdit1.ShowClear := False;
+
+// 时间：小时只保留 9、12、18
+StTimeEdit1.HourMenuItems.Add.Value := 9;
+StTimeEdit1.HourMenuItems.Add.Value := 12;
+StTimeEdit1.HourMenuItems.Add.Value := 18;
+
+// 星期：只保留工作日，并隐藏清零
+StWeekEdit1.WeekMenuItems.Add.Value := 1;
+StWeekEdit1.WeekMenuItems.Add.Value := 2;
+StWeekEdit1.WeekMenuItems.Add.Value := 3;
+StWeekEdit1.WeekMenuItems.Add.Value := 4;
+StWeekEdit1.WeekMenuItems.Add.Value := 5;
+StWeekEdit1.ShowClear := False;
+```
+
+- **设计期操作**：在对象观察器中展开 `YearMenuItems` 等属性，点击 **Add** 新增一项，把 `Value`
+  改成所需整数即可；删除项或清空集合后恢复内置列表。
+- **`TInlineEdit` 不适用**：标签态右键由 `OnLabelContext` 交给宿主创建菜单，编辑态右键是内嵌
+  `TEdit` 的 Windows 标准编辑命令（撤销/剪切/复制/粘贴/全选等），不是数值预设列表，因此没有
+  对应的整数集合属性。
 
 ---
 
@@ -306,8 +366,9 @@ brcc32 icons.rc
   `StDateEdit.TStDateEdit;StWeekEdit.TStWeekEdit;StTimeEdit.TStTimeEdit;InlineEdit_vcl.TInlineEdit;`），
   再启动 IDE 即按注册顺序显示。全新安装无需处理。
 - **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
-  253 项断言（覆盖日期联动、闰年、菜单条目与点击、星期选择、时间预设、行内编辑提交/取消、
-  `ReadOnly` 只读行为、`Text` 跟随 `Name`、绘制与命中测试），两个版本均全部通过。
+  363 项断言（覆盖日期联动、闰年、菜单条目与点击、自定义菜单集合与越界收敛、`ShowClear` /
+  `ShowClearAll` 开关、星期选择、时间预设、行内编辑提交/取消、`ReadOnly` 只读行为、
+  `Text` 跟随 `Name`、DFM 流持久化、绘制与命中测试），两个版本均全部通过。
 
 ---
 

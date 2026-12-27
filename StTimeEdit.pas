@@ -11,13 +11,13 @@ uses
   Winapi.Windows, Winapi.Messages,
   System.Classes, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.Forms, Vcl.Menus, Vcl.Graphics, Vcl.ExtCtrls, Vcl.Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$ELSE}
 uses
   Windows, Messages,
   Classes, SysUtils, Types,
   Controls, Forms, Menus, Graphics, ExtCtrls, Clipbrd,
-  StConsts;
+  StConsts, StMenuItems;
 {$IFEND}
 
 type
@@ -33,6 +33,8 @@ type
     FSavedDigits: string;
     FPopup: TPopupMenu;
     FOnSegmentMenuPopup: TStTimeContextPopupEvent;
+    FHourItems, FMinuteItems, FSecondItems, FMsItems: TStIntMenuItems;
+    FShowClear, FShowClearAll: Boolean;
     FCaretTimer: TTimer;
     FHotSeg: Char;                   // 'h','m','s','x' or #0
     FBound: array[0..12] of Integer; // 13 character boundaries
@@ -53,6 +55,14 @@ type
     function  HintOfSegment(Seg: Char): string;
     procedure SetCaret(B: Integer);
     procedure SetReadOnly(Value: Boolean);
+    procedure SetHourItems(Value: TStIntMenuItems);
+    procedure SetMinuteItems(Value: TStIntMenuItems);
+    procedure SetSecondItems(Value: TStIntMenuItems);
+    procedure SetMsItems(Value: TStIntMenuItems);
+    function  IsHourItemsStored: Boolean;
+    function  IsMinuteItemsStored: Boolean;
+    function  IsSecondItemsStored: Boolean;
+    function  IsMsItemsStored: Boolean;
     procedure TypeDigit(Ch: Char);
     procedure DeleteAll;
     procedure ApplyPreset(Seg: Char; Value: Integer);
@@ -89,6 +99,19 @@ type
     { Design-time time value, format 'hh:mm:ss,mmm' or 9 digits }
     property Value: string read GetValue write SetValue;
     property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    { Context menu options: show "clear" / "clear all" entries }
+    property ShowClear: Boolean read FShowClear write FShowClear default True;
+    property ShowClearAll: Boolean read FShowClearAll write FShowClearAll default True;
+    { Custom integer presets per segment. Leave a list empty to use the
+      built-in dynamic list; a non-empty list replaces it. }
+    property HourMenuItems: TStIntMenuItems read FHourItems write SetHourItems
+      stored IsHourItemsStored;
+    property MinuteMenuItems: TStIntMenuItems read FMinuteItems write SetMinuteItems
+      stored IsMinuteItemsStored;
+    property SecondMenuItems: TStIntMenuItems read FSecondItems write SetSecondItems
+      stored IsSecondItemsStored;
+    property MillisecondMenuItems: TStIntMenuItems read FMsItems write SetMsItems
+      stored IsMsItemsStored;
     property Font;
     property Align;
     property Anchors;
@@ -160,6 +183,8 @@ begin
   FDigits := '223000000';
   FActive := 0;
   FReadOnly := False;
+  FShowClear := True;
+  FShowClearAll := True;
   FHotSeg := #0;
   FCaretVisible := True;
   ControlStyle := ControlStyle + [csOpaque, csCaptureMouse, csClickEvents,
@@ -171,6 +196,10 @@ begin
   Font.Size := 22;
   Font.Style := [];
   FPopup := TPopupMenu.Create(Self);
+  FHourItems := TStIntMenuItems.Create(Self, 0, 23, 0);
+  FMinuteItems := TStIntMenuItems.Create(Self, 0, 59, 0);
+  FSecondItems := TStIntMenuItems.Create(Self, 0, 59, 0);
+  FMsItems := TStIntMenuItems.Create(Self, 0, 999, 0);
   FCaretTimer := TTimer.Create(Self);
   FCaretTimer.Interval := 530;
   FCaretTimer.Enabled := False;
@@ -187,8 +216,52 @@ end;
 destructor TStTimeEdit.Destroy;
 begin
   FCaretTimer.Enabled := False;
+  FHourItems.Free;
+  FMinuteItems.Free;
+  FSecondItems.Free;
+  FMsItems.Free;
   FPopup.Free;
   inherited Destroy;
+end;
+
+procedure TStTimeEdit.SetHourItems(Value: TStIntMenuItems);
+begin
+  FHourItems.Assign(Value);
+end;
+
+procedure TStTimeEdit.SetMinuteItems(Value: TStIntMenuItems);
+begin
+  FMinuteItems.Assign(Value);
+end;
+
+procedure TStTimeEdit.SetSecondItems(Value: TStIntMenuItems);
+begin
+  FSecondItems.Assign(Value);
+end;
+
+procedure TStTimeEdit.SetMsItems(Value: TStIntMenuItems);
+begin
+  FMsItems.Assign(Value);
+end;
+
+function TStTimeEdit.IsHourItemsStored: Boolean;
+begin
+  Result := FHourItems.Count > 0;
+end;
+
+function TStTimeEdit.IsMinuteItemsStored: Boolean;
+begin
+  Result := FMinuteItems.Count > 0;
+end;
+
+function TStTimeEdit.IsSecondItemsStored: Boolean;
+begin
+  Result := FSecondItems.Count > 0;
+end;
+
+function TStTimeEdit.IsMsItemsStored: Boolean;
+begin
+  Result := FMsItems.Count > 0;
 end;
 
 procedure TStTimeEdit.CaretTick(Sender: TObject);
@@ -745,68 +818,114 @@ end;
 procedure TStTimeEdit.ShowSegmentMenu(X, Y: Integer);
 var
   Seg: Char;
-  i: Integer;
+  i, V, CurVal: Integer;
   It: TMenuItem;
   P: TPoint;
   Handled: Boolean;
   Values: array of Integer;
+  List: TStIntMenuItems;
 begin
   Seg := SegmentOfChar(CharIndexAtX(X));
   FPopup.Items.Clear;
 
-  // Presets per segment. SetLength + assignments instead of a dynamic array
-  // literal so the same code compiles in Delphi 7 and in modern Delphies.
+  // current value of the clicked segment (used to bold the matching preset)
   case Seg of
-    'h':
-      begin
-        SetLength(Values, 5);
-        Values[0] := 1; Values[1] := 2; Values[2] := 3; Values[3] := 4;
-        Values[4] := 5;
-      end;
-    'm', 's':
-      begin
-        SetLength(Values, 19);
-        Values[0]  := 1;  Values[1]  := 2;  Values[2]  := 3;  Values[3]  := 4;
-        Values[4]  := 5;  Values[5]  := 6;  Values[6]  := 7;  Values[7]  := 8;
-        Values[8]  := 9;  Values[9]  := 10; Values[10] := 15; Values[11] := 20;
-        Values[12] := 25; Values[13] := 30; Values[14] := 35; Values[15] := 40;
-        Values[16] := 45; Values[17] := 50; Values[18] := 55;
-      end;
-    'x':
-      begin
-        SetLength(Values, 9);
-        Values[0] := 100; Values[1] := 200; Values[2] := 300;
-        Values[3] := 400; Values[4] := 500; Values[5] := 600;
-        Values[6] := 700; Values[7] := 800; Values[8] := 900;
-      end;
+    'h': CurVal := StrToIntDef(Copy(FDigits, 1, 2), 0);
+    'm': CurVal := StrToIntDef(Copy(FDigits, 3, 2), 0);
+    's': CurVal := StrToIntDef(Copy(FDigits, 5, 2), 0);
+    'x': CurVal := StrToIntDef(Copy(FDigits, 7, 3), 0);
   else
-    SetLength(Values, 0);
+    CurVal := -1;
   end;
 
-  for i := 0 to High(Values) do
+  List := nil;
+  case Seg of
+    'h': List := FHourItems;
+    'm': List := FMinuteItems;
+    's': List := FSecondItems;
+    'x': List := FMsItems;
+  end;
+
+  if (List <> nil) and (List.Count > 0) then
+  begin
+    // custom preset list replaces the built-in list for this segment
+    for i := 0 to List.Count - 1 do
+    begin
+      V := List.Items[i].Value;
+      It := TMenuItem.Create(FPopup);
+      It.Caption := IntToStr(V);
+      It.Tag := Ord(Seg) * MENU_TAG_BASE + V;
+      It.OnClick := PresetClick;
+      It.Default := (CurVal >= 0) and (V = CurVal);
+      FPopup.Items.Add(It);
+    end;
+  end
+  else
+  begin
+    // Presets per segment. SetLength + assignments instead of a dynamic
+    // array literal so the same code compiles in Delphi 7 and in modern
+    // Delphies.
+    case Seg of
+      'h':
+        begin
+          SetLength(Values, 5);
+          Values[0] := 1; Values[1] := 2; Values[2] := 3; Values[3] := 4;
+          Values[4] := 5;
+        end;
+      'm', 's':
+        begin
+          SetLength(Values, 19);
+          Values[0]  := 1;  Values[1]  := 2;  Values[2]  := 3;  Values[3]  := 4;
+          Values[4]  := 5;  Values[5]  := 6;  Values[6]  := 7;  Values[7]  := 8;
+          Values[8]  := 9;  Values[9]  := 10; Values[10] := 15; Values[11] := 20;
+          Values[12] := 25; Values[13] := 30; Values[14] := 35; Values[15] := 40;
+          Values[16] := 45; Values[17] := 50; Values[18] := 55;
+        end;
+      'x':
+        begin
+          SetLength(Values, 9);
+          Values[0] := 100; Values[1] := 200; Values[2] := 300;
+          Values[3] := 400; Values[4] := 500; Values[5] := 600;
+          Values[6] := 700; Values[7] := 800; Values[8] := 900;
+        end;
+    else
+      SetLength(Values, 0);
+    end;
+
+    for i := 0 to High(Values) do
+    begin
+      It := TMenuItem.Create(FPopup);
+      It.Caption := IntToStr(Values[i]);
+      It.Tag := Ord(Seg) * MENU_TAG_BASE + Values[i];
+      It.OnClick := PresetClick;
+      FPopup.Items.Add(It);
+    end;
+  end;
+
+  if FShowClear or FShowClearAll then
   begin
     It := TMenuItem.Create(FPopup);
-    It.Caption := IntToStr(Values[i]);
-    It.Tag := Ord(Seg) * MENU_TAG_BASE + Values[i];
-    It.OnClick := PresetClick;
+    It.Caption := '-';
     FPopup.Items.Add(It);
+
+    if FShowClear then
+    begin
+      It := TMenuItem.Create(FPopup);
+      It.Caption := StMenuClear;
+      It.Tag := Ord(Seg) * MENU_TAG_BASE;
+      It.OnClick := PresetClick;
+      FPopup.Items.Add(It);
+    end;
+
+    if FShowClearAll then
+    begin
+      It := TMenuItem.Create(FPopup);
+      It.Caption := StMenuClearAll;
+      It.Tag := -2;
+      It.OnClick := PresetClick;
+      FPopup.Items.Add(It);
+    end;
   end;
-
-  It := TMenuItem.Create(FPopup);
-  It.Caption := '-';
-  FPopup.Items.Add(It);
-
-  It := TMenuItem.Create(FPopup);
-  It.Caption := StMenuClear;
-  It.Tag := Ord(Seg) * MENU_TAG_BASE;
-  It.OnClick := PresetClick;
-  FPopup.Items.Add(It);
-
-  It := TMenuItem.Create(FPopup);
-  It.Caption := StMenuClearAll;
-  It.Tag := -2;
-  It.OnClick := PresetClick;
-  FPopup.Items.Add(It);
 
   Handled := False;
   if Assigned(FOnSegmentMenuPopup) then
