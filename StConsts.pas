@@ -44,6 +44,7 @@ const
   StDaySat       = #$516D;  { weekday suffix 6 }
   StDaySun       = #$65E5;  { weekday suffix 7 }
   StDaySky       = #$5929;  { weekday suffix 7 (alternative) }
+  StToastCloseHint = #$70B9#$51FB#$5173#$95ED;  { toast: click to dismiss hint }
 
 {$ELSE}
 
@@ -76,6 +77,7 @@ const
   StDaySat       = #$C1#$F9;  { weekday suffix 6 }
   StDaySun       = #$C8#$D5;  { weekday suffix 7 }
   StDaySky       = #$CC#$EC;  { weekday suffix 7 (alternative) }
+  StToastCloseHint = #$B5#$E3#$BB#$F7#$B9#$D8#$B1#$D5;  { toast: click to dismiss hint }
 
 {$IFEND}
 

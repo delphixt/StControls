@@ -23,7 +23,7 @@ package StControlsRun;
 {$IMAGEBASE $400000}
 {$DEFINE RELEASE}
 
-{$DESCRIPTION 'StControls runtime package for Delphi 2007 (compiler 18.5): StDateEdit / StWeekEdit / StTimeEdit / InlineEdit'}
+{$DESCRIPTION 'StControls runtime package for Delphi 2007 (compiler 18.5): StDateEdit / StWeekEdit / StTimeEdit / InlineEdit / StToast'}
 {$IMPLICITBUILD ON}
 
 requires
@@ -36,6 +36,9 @@ contains
   StDateEdit in '..\..\StDateEdit.pas',
   StWeekEdit in '..\..\StWeekEdit.pas',
   StTimeEdit in '..\..\StTimeEdit.pas',
-  InlineEdit_vcl in '..\..\InlineEdit_vcl.pas';
+  InlineEdit_vcl in '..\..\InlineEdit_vcl.pas',
+  StToastTypes in '..\..\StToastTypes.pas',
+  StToastCore in '..\..\StToastCore.pas',
+  StToastManager in '..\..\StToastManager.pas';
 
 end.

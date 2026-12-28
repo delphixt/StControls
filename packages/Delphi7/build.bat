@@ -8,9 +8,11 @@ rem  Set ST_DCC32 to override the dcc32.exe path, e.g.
 rem      set ST_DCC32=D://Delphi//bin//dcc32.exe
 rem ============================================================
 
-set "DCC32=C:/Program Files (x86)\Borland\Delphi7\Bin\DCC32.EXE"
+set "DCC32="
 if defined ST_DCC32 set "DCC32=%ST_DCC32%"
-if not exist "%DCC32%" set "DCC32=dcc32"
+if not defined DCC32 if exist "C:\\Program Files (x86)\Borland\Delphi7\Bin\DCC32.EXE" set "DCC32=C:\\Program Files (x86)\Borland\Delphi7\Bin\DCC32.EXE"
+if not defined DCC32 if exist "D:\\Program Files (x86)\Borland\Delphi7\Bin\DCC32.EXE" set "DCC32=D:\\Program Files (x86)\Borland\Delphi7\Bin\DCC32.EXE"
+if not defined DCC32 set "DCC32=dcc32"
 
 cd /d "%~dp0"
 

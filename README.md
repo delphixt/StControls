@@ -1,4 +1,4 @@
-# StControls — Delphi VCL 日期 · 星期 · 时间 · 行内编辑 控件包
+# StControls — Delphi VCL 日期 · 星期 · 时间 · 行内编辑 · Toast 通知控件包
 
 [![Delphi](https://img.shields.io/badge/Delphi-7%20%7C%202007%20%7C%2010.3%20Rio%20%7C%2013-2F6FED)](#版本支持)
 [![VCL](https://img.shields.io/badge/VCL-Pure%20native%20drawing-2F6FED)](#控件一览)
@@ -11,10 +11,10 @@
   <a href="docs/poster.png"><img src="docs/poster.png" width="560" alt="StControls 宣传海报"></a>
 </p>
 
-一套纯 VCL 自绘的 Delphi 输入控件：**日期 `TStDateEdit`、星期 `TStWeekEdit`、时间 `TStTimeEdit`、
-行内编辑 `TInlineEdit`**。统一的分段掩码外观与交互，**一份源码条件编译适配
-Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，安装后即出现在
-**StControls** 组件面板页签。
+一套纯 VCL 自绘的 Delphi 输入与通知控件：**日期 `TStDateEdit`、星期 `TStWeekEdit`、
+时间 `TStTimeEdit`、行内编辑 `TInlineEdit`、Toast 通知 `TStToast`**。统一的分段掩码外观与交互，
+**一份源码条件编译适配 Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，
+安装后即出现在 **StControls** 组件面板页签。
 
 ![StControls 控件一览](docs/screens.png)
 
@@ -25,19 +25,21 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 | 优势 | 说明 |
 |---|---|
 | **分段掩码输入** | 日期 `0000-00-00`、星期 `星期○`、时间 `00:00:00,000`；未输入用占位符显示，底部标注当前分段（年/月/日、时/分/秒/毫秒、星期）。 |
-| **键盘全程可操作** | 数字直接键入、方向键 / Home / End 移动光标、Delete / Backspace 清零、Ctrl+A/C/X/V、Enter 提交、Esc 还原；星期控件还支持 ↑/↓ 循环切换。 |
+| **键盘全程可操作** | 数字直接键入、方向键 / Home / End 移动光标、`↑` / `↓` 对当前分段加减（日期、时间、星期均支持）、Delete / Backspace 清零、Ctrl+A/C/X/V、Enter 提交、Esc 还原。 |
 | **语义化右键菜单** | 年：近几年并加粗当前年；月：固定 1–12；日：按当月实际天数联动；时间：时/分/秒/毫秒预设值；星期：直接选择**星期一至星期日**。 |
 | **右键菜单可配置** | 每个分段提供整数预设集合属性（`YearMenuItems`、`WeekMenuItems`、`HourMenuItems` 等，设计期在对象观察器里直接编辑）；`ShowClear` / `ShowClearAll` 可隐藏清零项；留空则自动使用内置智能列表。 |
 | **日期联动更聪明** | 修改年份或月份时，超出当月天数的“日”自动收敛到月末（`2026-01-31` 选 2 月 → `2026-02-28`；闰年 2024 → `2024-02-29`）。 |
+| **便捷的取值 / 设值 API** | 四个控件统一提供 `OnChange`；日期 `AsDate` / `Clear` / `SetToday` / `IsEmpty` / `IsComplete`；时间 `Hour` / `Minute` / `Second` / `Millisecond` / `AsMilliseconds` / `AsTime` / `SetTime` / `SetNow`；星期 `DayOfWeek` 可读写；行内编辑 `Alignment` 对齐。 |
+| **开箱即用的 Toast 通知** | `TStToast` 非可视组件：五种级别、粗体标题、`\|` 换行、九种定位、六种动画、自动堆叠、`MaxCount` 淘汰、重复合并、倒计时进度条、关闭按钮、全部暂停 / 悬停暂停，另有全局单例与 `Toast*` 快捷函数。 |
 | **一套源码，四个版本** | 同一份 Pascal 源码通过 `{$IF RTLVersion ...}` 条件编译兼容四个 Delphi 版本；每个版本一份独立包目录（`.dpk` / `.dproj` / `build.bat`），不复制业务代码。 |
-| **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带四个 24×24 图标。 |
-| **对测试友好** | 每个控件都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`），方便写自动化回归测试。 |
+| **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带五个 24×24 图标。 |
+| **对测试友好** | 每个控件与 Toast 管理器都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`），方便写自动化回归测试。 |
 
 ---
 
 ## 控件一览
 
-组件面板 **StControls** 页签中的顺序为：**日期 → 星期 → 时间 → 编辑框**。
+组件面板 **StControls** 页签中的顺序为：**日期 → 星期 → 时间 → 编辑框 → Toast**。
 
 | 顺序 | 控件 | 类名 | 单元 | 显示 / 说明 |
 |---|---|---|---|---|
@@ -45,16 +47,20 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 | 2 | 星期输入 | `TStWeekEdit` | `StWeekEdit.pas` | 掩码 `星期○`；右键菜单列出 **星期一–星期日**，支持数字 1–7、↑/↓ 循环 |
 | 3 | 时间输入 | `TStTimeEdit` | `StTimeEdit.pas` | 掩码 `00:00:00,000`；时 / 分 / 秒 / 毫秒四段，右键预设值菜单 |
 | 4 | 行内编辑 | `TInlineEdit` | `InlineEdit_vcl.pas` | 标签态显示文本，单击进入编辑态，Enter / 失焦提交，Esc 取消 |
+| 5 | Toast 通知 | `TStToast` | `StToastManager.pas` | 非可视通知管理器；弹出自动淡出 / 可点击关闭的 Toast 卡片，支持标题、进度条、关闭按钮 |
 
 公共单元：
 
 | 文件 | 说明 |
 |---|---|
-| `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII |
+| `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII；含 Toast 默认关闭提示 `StToastCloseHint` |
 | `StMenuItems.pas` | `TStIntMenuItems` / `TStIntMenuItem`：右键菜单自定义整数预设集合（仅依赖 `Classes`，D7–D13 同源） |
-| `StControlsReg.pas` | 注册单元：`RegisterComponents('StControls', [TStDateEdit, TStWeekEdit, TStTimeEdit, TInlineEdit])` |
-| `icons.rc` / `icons.res` | 组件面板图标资源：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT` |
-| `clock.bmp` / `date.bmp` / `week.bmp` / `edit.bmp` | 24×24 16 色图标位图，由 `gen_bmp.py` 生成 |
+| `StToastTypes.pas` | Toast 公共类型、枚举与常量（`TStToastKind`、`TStToastPosition`、`TStToastAnimation`、`TStToastStyle`、`TStToastData` 等），不依赖 VCL 控件 |
+| `StToastCore.pas` | 内部无边框自绘 Toast 窗体 `TStToastForm`（`SetTimer` 驱动动画与倒计时），一般无需直接引用 |
+| `StToastManager.pas` | `TStToast` 非可视组件、全局单例 `StToast` 与 `Toast*` 快捷函数；重新导出全部 Toast 类型与常量，调用方只需 `uses StToastManager` |
+| `StControlsReg.pas` | 注册单元：`RegisterComponents('StControls', [TStDateEdit, TStWeekEdit, TStTimeEdit, TInlineEdit, TStToast])` |
+| `icons.rc` / `icons.res` | 组件面板图标资源：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT`、`TSTTOAST` |
+| `clock.bmp` / `date.bmp` / `week.bmp` / `edit.bmp` / `toast.bmp` | 24×24 16 色图标位图，由 `gen_bmp.py` 生成 |
 | `gen_bmp.py` | 图标位图生成脚本（需 Python 3，无第三方依赖） |
 
 ---
@@ -63,10 +69,10 @@ Delphi 7 / Delphi 2007 / Delphi 10.3 Rio / Delphi 13**，零第三方依赖，�
 
 | IDE | 编译器版本 | 包目录 | 构建文件 | 本仓库验证情况 |
 |---|---|---|---|---|
-| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 363 项断言全部通过 |
+| **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 482 项断言全部通过 |
 | **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
 | **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
-| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 363 项断言全部通过 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 482 项断言全部通过 |
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
@@ -83,9 +89,12 @@ StControls/
 ├── StWeekEdit.pas          # TStWeekEdit 星期控件
 ├── StTimeEdit.pas          # TStTimeEdit 时间控件
 ├── InlineEdit_vcl.pas      # TInlineEdit 行内编辑控件
-├── StControlsReg.pas       # 组件注册（顺序：日期、星期、时间、行内编辑）
-├── icons.rc / icons.res    # 组件图标资源（4 个图标）
-├── clock.bmp date.bmp week.bmp edit.bmp
+├── StToastTypes.pas        # Toast 公共类型、常量、样式与数据记录
+├── StToastCore.pas         # TStToastForm 自绘通知窗体（内部单元）
+├── StToastManager.pas      # TStToast 非可视组件、全局单例与 Toast* 快捷函数
+├── StControlsReg.pas       # 组件注册（顺序：日期、星期、时间、行内编辑、Toast）
+├── icons.rc / icons.res    # 组件图标资源（5 个图标）
+├── clock.bmp date.bmp week.bmp edit.bmp toast.bmp
 ├── gen_bmp.py              # 图标位图生成脚本
 ├── docs/
 │   ├── poster.png          # 宣传海报
@@ -103,8 +112,8 @@ StControls/
 
 ## 编译与安装
 
-每个版本的包目录内都有运行时包 `StControlsRun`（包含四个控件单元）与设计期包
-`StControlsDsgn`（只包含注册单元，`requires` 运行时包与 `designide`，编译产物带 `{$DESIGNONLY}`）。
+每个版本的包目录内都有运行时包 `StControlsRun`（包含三个输入控件、行内编辑与 Toast 三个单元）
+与设计期包 `StControlsDsgn`（只包含注册单元，`requires` 运行时包与 `designide`，编译产物带 `{$DESIGNONLY}`）。
 
 ### 方式一：命令行一键编译
 
@@ -115,7 +124,8 @@ build.bat
 
 - `build.bat` 会依次 `dcc32 -B StControlsRun.dpk`、`dcc32 -B StControlsDsgn.dpk`，
   在**当前包目录**生成 `StControlsRun.bpl` / `StControlsDsgn.bpl`（以及 `.dcp`、`.dcu`）。
-- 默认使用各版本的标准安装路径；如你的 Delphi 安装在其他位置，可先设置环境变量覆盖：
+- 默认会依次在 `C:\Program Files (x86)\...` 与 `D:\Program Files (x86)\...` 下查找对应版本的
+  `dcc32.exe`；如你的 Delphi 安装在其他位置，可先设置环境变量覆盖：
 
 ```bat
 set ST_DCC32=D:\Delphi\bin\dcc32.exe
@@ -139,7 +149,7 @@ dcc32 -B StControlsDsgn.dpk
    复制到 Delphi 7 的 `Projects\Bpl`（默认包输出 / DCP 搜索目录，例如
    `C:\Program Files (x86)\Borland\Delphi7\Projects\Bpl`）；
 4. 启动 Delphi 7 → **Component → Install Packages → Add**，选择 `StControlsDsgn.bpl`；
-5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`
+5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`、`Toast`
    （若之前装过旧版且顺序不对，见“常见问题”中清理注册表 `Palette\StControls` 缓存的说明）。
 
 **Delphi 2007 / Delphi 10.3 Rio / Delphi 13**
@@ -147,12 +157,14 @@ dcc32 -B StControlsDsgn.dpk
 1. 打开对应目录下的 `StControlsRun.dproj`（或 `.dpk`）→ **Build**；
 2. 打开同目录的 `StControlsDsgn.dproj`（或 `.dpk`）→ **Build**，然后右键设计期包 →
    **Install**（或 **Component → Install Packages → Add** 选择 `StControlsDsgn.bpl`）；
-3. 组件面板出现 **StControls** 页签，四个控件按“日期、星期、时间、编辑框”排列。
+3. 组件面板出现 **StControls** 页签，五个组件按“日期、星期、时间、编辑框、Toast”排列。
 
 > **找不到 designide**：设计期包需要 `designide`（IDE 自带）。请在 IDE 中编译，
 > 或确保 `dcc32` 能通过 `$(BDS)\lib\win32\release` 找到 `designide.dcp`。
 > **图标不显示**：确认包目录的相对路径 `..\..\icons.res` 可访问，且资源名为
-> `TSTDATEEDIT` / `TSTWEEKEDIT` / `TSTTIMEEDIT` / `TINLINEEDIT`。
+> `TSTDATEEDIT` / `TSTWEEKEDIT` / `TSTTIMEEDIT` / `TINLINEEDIT` / `TSTTOAST`。
+> **从旧 StToastPack 升级**：请先卸载旧的 StToast 设计期包，不要同时安装两个包含同名
+> `StToastTypes` / `StToastCore` / `StToastManager` 单元的包，详见“常见问题”。
 
 ---
 
@@ -172,8 +184,14 @@ dcc32 -B StControlsDsgn.dpk
 | `property YearMenuItems / MonthMenuItems / DayMenuItems: TStIntMenuItems` | 自定义各段整数预设，集合项仅含 `Value: Integer`。留空 = 使用内置动态列表；非空则替换内置列表。年份范围 1–9999、月份 1–12、日 1–31，越界自动收敛；自定义“日”仍按当前年月过滤（2 月里 30、31 不显示）。未自定义时不写入 DFM |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略；`2023-02-29` 这类非法日期变为 `0000-00-00` |
 | `property DisplayText: string` | 当前显示文本，如 `2026-12-27`、`0000-00-00` |
-| `function AsDate: TDateTime` | 年、月、日齐全时返回 `TDateTime`，否则返回 `0` |
+| `property AsDate: TDateTime` | 可读可写。年、月、日齐全时返回 `TDateTime`，否则返回 `0`；写入合法 `TDateTime` 会更新日期，写入 `0`/负数或无效年份则清空为 `0000-00-00`（原 `D := StDateEdit1.AsDate` 写法保持兼容） |
 | `property Year / Month / Day: Integer` | 各段数值，未输入为 `0` |
+| `property IsEmpty: Boolean` | 年、月、日三段全部未输入时为 `True` |
+| `property IsComplete: Boolean` | 年月日齐全且为合法日期（如非 `2023-02-29`）时为 `True` |
+| `procedure Clear` | 清空为 `0000-00-00`（等价于 `DeleteAll`） |
+| `procedure SetToday` | 填入系统当天日期 |
+| `procedure StepSegment(Delta: Integer)` | 对当前焦点分段增加 `Delta`：年限制在 1–9999；月 1–12、日按当月天数循环回绕；空段按方向补 1（月/日的 `-1` 从 12 / 月末开始）；改年/月后“日”超出月末自动收敛 |
+| `property OnChange: TNotifyEvent` | 日期实际值变化时触发（键入、菜单选择、粘贴、`SetValue` / `AsDate` / `Clear` / `SetToday` / `StepSegment` 等，值确实不同才触发一次） |
 | `function DayMenuCount: Integer` | “日”右键菜单的条目数：未输入月为 31，否则为当月实际天数（2 月平年 28 / 闰年 29） |
 | `property OnSegmentMenuPopup` | `procedure(Sender: TObject; Menu: TPopupMenu; X, Y: Integer; var Handled: Boolean)`；在菜单弹出前可增删条目，`Handled := True` 则接管不弹出 |
 | `property CaretSlot / Editing / SelStart / SelLength` | 当前槽位（0–7）、是否编辑中、选区信息（用于宿主集成） |
@@ -185,6 +203,7 @@ dcc32 -B StControlsDsgn.dpk
     （2 月平年 28、闰年 29，按年位判断；4/6/9/11 月 30；其余 31）；
   - 底部默认为 `—`、`清零`（只清当前段）、`全部清零`，可用 `ShowClear` / `ShowClearAll` 隐藏；
   - 通过菜单改年或月后，若原“日”超出当月天数，会自动收敛到当月最后一天。
+- **`↑` / `↓`**：对当前分段 `+1` / `-1`（空年从今年开始；空月 `↑` → 1 月、`↓` → 12 月；空日 `↑` → 1 日、`↓` → 当月最后一天），改月后“日”仍按月末收敛。
 
 ### 2. `TStWeekEdit` — 星期输入（`StWeekEdit.pas`）
 
@@ -201,9 +220,10 @@ dcc32 -B StControlsDsgn.dpk
 | `property WeekMenuItems: TStIntMenuItems` | 自定义星期预设，`Value` 范围 1–7（1 = 星期一 … 7 = 星期日），越界自动收敛；留空 = 使用内置星期一至星期日列表。菜单文字仍显示 `星期一`…`星期日`，当前值加粗 |
 | `procedure SetValue(const S: string)` | 接受 `'0'`–`'7'`、`''`、占位符 `○`、`星期一`…`星期日`、`周一`…`周日`、单字 `一`…`日`（`天` 也视为星期日）；无法识别则忽略 |
 | `property DisplayText: string` | `星期○` 或 `星期一`…`星期日` |
-| `property DayOfWeek: Integer` | `0` 未选；`1` 星期一 … `7` 星期日 |
+| `property DayOfWeek: Integer` | 可读可写，`0` 未选；`1` 星期一 … `7` 星期日。写入越界值自动收敛到 0 或 7 |
 | `property DayName: string` | `星期一`…`星期日`，未选时为空串 |
 | `procedure Clear` | 清空为 `星期○` |
+| `property OnChange: TNotifyEvent` | 星期值实际变化时触发（键入、右键菜单、`↑`/`↓`、`SetValue` / `DayOfWeek` / `Clear` 等） |
 | `property OnSegmentMenuPopup` | 同日期控件签名，可接管/扩展右键菜单 |
 
 - **键盘**：`0` 清空；`1`–`7` 直接对应周一至周日（主键盘与小键盘均可）；
@@ -223,7 +243,14 @@ dcc32 -B StControlsDsgn.dpk
 | `property HourMenuItems / MinuteMenuItems / SecondMenuItems / MillisecondMenuItems: TStIntMenuItems` | 自定义各段整数预设，集合项仅含 `Value: Integer`。范围：时 0–23、分/秒 0–59、毫秒 0–999，越界自动收敛；留空 = 使用内置预设列表，非空则替换 |
 | `procedure SetValue(const S: string)` | 同上；无法识别的字符串被忽略 |
 | `property DisplayText: string` | 当前显示文本 |
-| `function AsMilliseconds: Int64` | 自 `00:00:00,000` 起的毫秒数 |
+| `property Hour / Minute / Second / Millisecond: Integer` | 只读，各分段当前数值（如 `09:05:30,250` → `9 / 5 / 30 / 250`） |
+| `property AsMilliseconds: Int64` | 可读可写，自 `00:00:00,000` 起的毫秒数；写入负数按 `0` 处理，超过一天按 24 小时取模 |
+| `property AsTime: TDateTime` | 可读可写，一天中的时间小数（`AsMilliseconds / 86400000`）；写入负数按 `0`，小数部分四舍五入到毫秒并取模一天 |
+| `procedure SetTime(AHour, AMinute, ASecond, AMillisecond: Integer)` | 直接设置四段；越界值收敛（时 0–23、分/秒 0–59、毫秒 0–999） |
+| `procedure SetNow` | 填入系统当前时间（`Now` 的时/分/秒/毫秒） |
+| `procedure Clear` | 清零为 `00:00:00,000` |
+| `procedure StepSegment(Delta: Integer)` | 对当前焦点分段 `+Delta`，时按 24、分/秒按 60、毫秒按 1000 循环回绕 |
+| `property OnChange: TNotifyEvent` | 时间实际值变化时触发（键入、菜单选择、`SetValue` / `AsMilliseconds` / `AsTime` / `SetTime` / `Clear` / `SetNow` / `StepSegment` 等） |
 | `property OnSegmentMenuPopup` | 同日期控件签名 |
 
 - **右键预设菜单**（以下为内置列表，可用各段 `*MenuItems` 替换为自定义整数预设）：
@@ -231,6 +258,7 @@ dcc32 -B StControlsDsgn.dpk
   - **分 / 秒**：1–10、15、20、25、30、35、40、45、50、55；
   - **毫秒**：100、200 … 900；
   - 底部 `清零`（只清当前段）与 `全部清零`，可用 `ShowClear` / `ShowClearAll` 隐藏。
+- **`↑` / `↓`**：对当前分段 `+1` / `-1` 并循环回绕（如时 `23` `↑` → `0`，毫秒 `999` `↑` → `0`）。
 
 ### 4. `TInlineEdit` — 行内编辑（`InlineEdit_vcl.pas`）
 
@@ -243,9 +271,148 @@ dcc32 -B StControlsDsgn.dpk
   编辑中被设为只读会按“失焦提交”处理当前文本并退出编辑态；`OnLabelContext` 仍由宿主控制。
 - 标签态右键不弹系统菜单，而是触发 `OnLabelContext(Sender, X, Y)` 由宿主决定菜单；
   编辑态右键是内嵌 `TEdit` 的标准编辑菜单（剪切/复制/粘贴/全选等命令，不是数值预设列表）。
-- 公开成员：`Text`、`ReadOnly`、`OnCommit(Sender, NewText)`、`OnLabelContext(Sender, X, Y)`、
-  `EditColor`、`EditBorderColor`（默认 `clWindow` / `clHighlight`）、`Editing`、
-  `BeginEdit`、`CancelEdit`、`CommitText`。
+- 公开成员：
+
+| 成员 | 说明 |
+|---|---|
+| `property Text: string` | 当前文本；默认跟随 `Name`，赋值自定义文本后独立 |
+| `property ReadOnly: Boolean` | 只读，默认 `False` |
+| `property Alignment: TAlignment` | 文本对齐，默认 `taLeftJustify`；同时作用于标签态自绘文本与内嵌 `TEdit`（D7 通过 Win32 `ES_LEFT/ES_CENTER/ES_RIGHT` 样式实现） |
+| `property OnChange: TNotifyEvent` | `Text` 实际发生变化时触发（`Text` 赋值、`Name` 跟随更新、提交新文本）；`SetText` 值未变时不触发 |
+| `property OnCommit` | `procedure(Sender: TObject; NewText: string)`，每次提交（包括未改动文本的提交）时触发 |
+| `property OnLabelContext` | `procedure(Sender: TObject; X, Y: Integer)`，标签态右键时触发 |
+| `property EditColor / EditBorderColor` | 内嵌编辑框配色，默认 `clWindow` / `clHighlight` |
+| `property Editing: Boolean` | 是否处于编辑态 |
+| `procedure BeginEdit` / `CancelEdit` / `CommitText(S)` | 进入编辑 / 取消并还原 / 直接提交文本 |
+
+### 5. `TStToast` — Toast 通知组件（`StToastManager.pas`）
+
+- **非可视组件**：拖到窗体上即可在设计期通过对象观察器配置全部属性，调用 `Success`、`Info` 等方法弹出通知；
+  不依赖第三方库，每个 Toast 是一个无边框、不抢焦点的自绘顶层窗体，由 Win32 定时器驱动入场、停留、退场动画。
+- **零配置用法**：`uses StToastManager;` 后直接调用全局单例或快捷函数，无需创建任何对象：
+
+```pascal
+ToastSuccess('Saved');
+ToastSuccessTitle('Upload', '3 files uploaded');
+ToastWarning('Disk space low|Only 120 MB left', 4000);
+ToastPersistent('Click to dismiss');
+
+StToast.Position := tpBottomRight;
+StToast.ShowIcon := True;
+StToast.ShowCloseButton := True;
+StToast.ShowProgress := True;
+StToast.Success('Operation completed');
+```
+
+- **组件用法**：在窗体上放置 `TStToast`（默认名 `StToast1`）：
+
+```pascal
+StToast1.Position := tpBottomRight;
+StToast1.ShowIcon := True;
+StToast1.ShowCloseButton := True;
+StToast1.ShowProgress := True;
+StToast1.Animation := taSlideUp;
+
+Id := StToast1.Success('Operation completed', 3000);
+// ...
+if StToast1.IsActive(Id) then
+  R := StToast1.ToastBounds(Id);
+```
+
+- **文本与换行**：消息中的 `|` 自动替换为换行（`#13#10`），标题中的 `|` 替换为空格；
+  有标题时标题独占一行加粗显示，正文在下方。卡片宽度随内容自适应并限制在 `MinWidth`–`Width` 之间，
+  高度按换行后的内容自适应；长文本到达 `Width` 自动换行。
+- **级别与配色**（`TStToastKind`）：
+
+| 级别 | 默认主色 | 图标（`ShowIcon := True` 且非 `tkNone`） |
+|---|---|---|
+| `tkNone` | 使用 `InfoColor` | 不绘制图标 |
+| `tkInfo` | `RGB(45, 118, 210)` 蓝 | 信息图标 |
+| `tkSuccess` | `RGB(34, 158, 96)` 绿 | 对勾 |
+| `tkWarning` | `RGB(224, 146, 24)` 橙 | 感叹号 |
+| `tkError` | `RGB(214, 62, 62)` 红 | 叉号 |
+
+- **定位**（`TStToastPosition`）：`tpActiveCenterBottom`（默认，当前活动窗体水平居中、约 2/3 高度处）、
+  `tpTopLeft` / `tpTopCenter` / `tpTopRight`、`tpBottomLeft` / `tpBottomCenter` / `tpBottomRight`、
+  `tpScreenCenter`（整个屏幕工作区按实际卡片总高度垂直居中）、`tpCustom`（使用 `CustomX` / `CustomY`）。
+  底部位置自下而上堆叠，顶部位置自上而下堆叠；每张卡片按**自身实际宽度**对齐，自适应宽度不会错位。
+- **动画**（`TStToastAnimation`）：`taNone`、`taFade`（默认）、`taSlideUp`、`taSlideDown`、`taSlideLeft`、`taSlideRight`；
+  时长由 `FadeDuration` 控制（默认 220 ms）。
+- **显示方法**（均返回 Toast 的整数 ID；`ADuration = -1` 表示使用 `Duration` 属性，`0` 表示持久显示）：
+
+| 方法 | 说明 |
+|---|---|
+| `Show(const AMsg: string): Integer` | 使用当前 `Kind` / `Duration` 属性显示单行消息 |
+| `ShowEx(const AMsg: string; AKind: TStToastKind; ADuration: Integer = -1): Integer` | 指定级别与时长 |
+| `ShowWithTitle(const ATitle, AMsg: string; AKind: TStToastKind = tkInfo; ADuration: Integer = -1): Integer` | 粗体标题 + 正文两行 |
+| `ShowAt(const AMsg: string; const APos: TPoint; AKind = tkInfo; ADuration = -1): Integer` | 在屏幕绝对坐标 `APos` 显示；该卡片固定位置，不参与自动布局，也不会挤动其他卡片 |
+| `ShowAt(const ATitle, AMsg: string; const APos: TPoint; AKind = tkInfo; ADuration = -1): Integer` | 带标题的固定位置版本（重载） |
+| `Info / Success / Warning / Error(const AMsg: string; ADuration: Integer = -1): Integer` | 各等级快捷方法（单行消息，`overload`） |
+| `Info / Success / Warning / Error(const ATitle, AMsg: string; ADuration: Integer = -1): Integer` | 各等级带粗体标题版本（重载） |
+| `Persistent(const AMsg: string; AKind: TStToastKind = tkInfo): Integer` | 持久通知，不自动淡出，点击或关闭按钮关闭 |
+| `Persistent(const ATitle, AMsg: string; AKind: TStToastKind = tkInfo): Integer` | 带标题的持久通知（重载） |
+
+- **控制与查询**：
+
+| 成员 | 说明 |
+|---|---|
+| `procedure Close(AToastId: Integer)` | 让指定 Toast 开始淡出并立即移出活动列表，触发 `OnToastClose` |
+| `procedure CloseAll` | 让所有活动 Toast 逐张淡出，并逐一触发 `OnToastClose` |
+| `function IsActive(AToastId: Integer): Boolean` | 指定 ID 是否仍在活动列表中 |
+| `function ToastBounds(AToastId: Integer): TRect` | 指定 Toast 的目标屏幕矩形（`TargetX/Y` + 当前宽高）；未找到返回全 0 矩形 |
+| `property Count: Integer` | 当前活动 Toast 数量（只读） |
+
+- **发布属性**：
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `Kind: TStToastKind` | `tkInfo` | `Show` 使用的默认级别 |
+| `Duration: Integer` | `2400` | 默认停留毫秒数；`0` 表示持久显示 |
+| `FadeDuration: Integer` | `220` | 入场 / 退场动画时长（毫秒）；`<= 0` 时无动画直接完成 |
+| `Animation: TStToastAnimation` | `taFade` | 入场 / 退场动画类型 |
+| `Position: TStToastPosition` | `tpActiveCenterBottom` | 自动布局位置 |
+| `CustomX / CustomY: Integer` | `100` / `100` | `Position = tpCustom` 时的屏幕坐标 |
+| `Margin: Integer` | `16` | 距屏幕工作区边缘的边距 |
+| `Spacing: Integer` | `10` | 相邻卡片的间距（负值按 0 处理） |
+| `MaxCount: Integer` | `5` | 最多同时保留的活动卡片数；达到上限时最早的卡片自动淡出并触发 `OnToastClose`；`<= 0` 不限制 |
+| `AllowDuplicate: Boolean` | `True` | 为 `False` 时，级别、标题与最终显示文本（`|` 已展开）相同的 Toast 不重复堆叠，而是重置已有卡片倒计时并返回原 ID |
+| `SoundEnabled: Boolean` | `False` | 弹出时按级别播放系统提示音（`MessageBeep`） |
+| `Paused: Boolean` | `False` | 冻结所有活动卡片（以及之后弹出的卡片）的停留倒计时与进度条；入场/退场动画不受影响。修改立即作用于现有卡片 |
+| `ShowIcon: Boolean` | `False` | 在卡片左侧绘制级别图标（`tkNone` 不绘制） |
+| `ShowProgress: Boolean` | `False` | 在卡片底部绘制 4 px 剩余时间进度条；仅对定时卡片（`Duration > 0` 且非持久）生效，暂停/悬停暂停时进度同步停住 |
+| `ProgressColor: TColor` | `clWhite` | 进度条颜色 |
+| `ShowCloseButton: Boolean` | `False` | 在卡片右侧绘制圆形关闭按钮（`×`），左键或右键点击按钮区域即关闭并触发 `OnToastClose`，不触发 `OnToastClick` |
+| `ShowCloseHint: Boolean` | `False` | 显示关闭提示文字（默认 `点击关闭`，来自 `StConsts.StToastCloseHint`）；仅在卡片可点击关闭时显示（`ClickToClose := True` 或 `Persistent`），会额外占一行高度 |
+| `CloseHintText: string` | `点击关闭` | 自定义关闭提示文字 |
+| `ClickToClose: Boolean` | `False` | 左键或右键点击卡片任意非关闭按钮区域即关闭；为 `False` 时点击触发 `OnToastClick` 而不关闭（持久卡片始终可点击关闭） |
+| `PauseOnHover: Boolean` | `False` | 鼠标悬停在卡片上时暂停其倒计时（与进度条），移开后继续 |
+| `StayOnTop: Boolean` | `False` | 卡片使用 `HWND_TOPMOST` 置顶；默认仅在宿主窗体之上且不抢焦点 |
+| `Opacity: Byte` | `235` | 卡片不透明度 `0`–`255` |
+| `BorderRadius: Integer` | `14` | 圆角半径（自动限制不超过宽高的一半） |
+| `Width: Integer` | `420` | 卡片最大宽度 / 自动换行宽度上限 |
+| `MinWidth / MinHeight: Integer` | `160` / `56` | 卡片最小宽 / 高 |
+| `UseCustomBackground: Boolean` | `False` | 为 `True` 时所有级别统一使用 `BackgroundColor`，否则按级别使用信息/成功/警告/错误色 |
+| `BackgroundColor: TColor` | `clBlue` | `UseCustomBackground = True` 时的背景色 |
+| `TextColor: TColor` | `clWhite` | 正文与提示文字颜色 |
+| `InfoColor / SuccessColor / WarningColor / ErrorColor: TColor` | 蓝 / 绿 / 橙 / 红 | 各级别背景主色（`tkNone` 用 `InfoColor`） |
+| `Font: TFont` | `Tahoma 11 粗体` | 卡片字体（每张卡片弹出时复制一份，之后修改只影响新卡片） |
+
+> 除 `Paused` 会立即同步到现有卡片外，其余视觉/布局属性在 Toast 弹出时生成快照，修改后从下一张卡片开始生效。
+
+- **事件**：
+  - `OnToastShow(Sender: TObject; AToastId: Integer)`：卡片成功显示后触发；
+  - `OnToastClick(Sender: TObject; AToastId: Integer; AButton: TMouseButton)`：未启用 `ClickToClose` 的卡片被左键（`mbLeft`）或右键（`mbRight`）点击时触发；
+  - `OnToastClose(Sender: TObject; AToastId: Integer)`：卡片退出活动列表时触发（超时、点击关闭、关闭按钮、`Close` / `CloseAll`、被 `MaxCount` 淘汰）。
+- **全局单例与快捷函数**（`StToastManager` 单元）：`StToast`（初始化时自动创建、结束时释放）与 `ToastManager` 返回同一实例；
+  全局过程 `ToastShow`、`ToastInfo`、`ToastSuccess`、`ToastWarning`、`ToastError`、`ToastPersistent`、`ToastClose`、`ToastClear`，
+  以及返回 ID 的 `ToastShowTitle`、`ToastInfoTitle`、`ToastSuccessTitle`、`ToastWarningTitle`、`ToastErrorTitle`。
+  全局函数的时长参数默认 `STTOAST_DEFAULT_DURATION`（2400 ms），传 `0` 即持久显示。
+- **相对早期 StToastPack 的改进**：
+  - 自适应宽度卡片按各自实际宽度对齐，修复右下/居中/自定义位置时的错位；`tpScreenCenter` 改用实际卡片高度垂直居中；
+  - `ShowAt` 改为真正的固定坐标卡片，不再临时改写全局 `Position` / `CustomX/Y`，不挤动其他卡片；
+  - `CloseAll` 逐张淡出并逐一触发 `OnToastClose`；`MaxCount` 淘汰最早卡片时也触发 `OnToastClose`；
+  - `AllowDuplicate := False` 按 `|` 展开后的最终标题/正文比较，`ResetHold` 会重新定位卡片并刷新进度；
+  - 左键与右键均可点击/关闭；新增关闭按钮独立命中区、标题重载、`Paused`、`ShowProgress` / `ProgressColor`、`ShowCloseButton`、`IsActive`、`ToastBounds`、`ToastClose` 与标题版全局函数。
 
 ### 通用键盘操作
 
@@ -254,7 +421,7 @@ dcc32 -B StControlsDsgn.dpk
 | 数字键（含小键盘） | 在当前槽位键入；超出范围（如 2 月 30 日、24 时）被拒绝 | `0` 清空；`1`–`7` 选择周一至周日 |
 | `←` `→` `Home` `End` | 在数字槽间移动光标 | 退出“全选”状态，光标落在星期字符前 |
 | `Delete` `Backspace` | 全选时全部清零，否则清零当前槽（Backspace 同时左移一槽） | 清空星期 |
-| `↑` `↓` | — | 前一天 / 后一天循环 |
+| `↑` `↓` | 当前分段 `+1` / `-1`（日期：年 1–9999 夹取，月/日循环并收敛月末；时间：时/分/秒/毫秒循环） | 前一天 / 后一天循环 |
 | `Enter` / `Esc` | 提交 / 还原进入编辑前的值 | 同左 |
 | `Ctrl+A` `C` `X` `V` | 全选 / 复制 / 剪切 / 粘贴（粘贴经 `SetValue` 解析） | 同左 |
 | `Tab` | 交给 VCL 切换焦点 | 同左 |
@@ -262,10 +429,10 @@ dcc32 -B StControlsDsgn.dpk
 鼠标：左键点击进入编辑态（日期/时间同时定位到点击的槽位）；右键在日期/时间/星期上弹出对应分段菜单。
 鼠标悬停时高亮当前分段，并在右上角显示分段徽标（如“年”“毫秒”“星期”）。
 
-> 四个控件的发布属性 `ReadOnly: Boolean`（默认 `False`）为 `True` 时：上表所有会改值的按键
+> 四个可视控件的发布属性 `ReadOnly: Boolean`（默认 `False`）为 `True` 时：上表所有会改值的按键
 > 与右键菜单全部失效（仅保留 `Ctrl+C` 复制与 `Tab` 切换焦点），鼠标点击只获取焦点，
-> 行内编辑的 `BeginEdit` 也无效；代码赋值（`Value` / `SetValue` / `Text`，星期控件的 `Clear`）
-> 不受影响。
+> 行内编辑的 `BeginEdit` 也无效；代码赋值（`Value` / `SetValue` / `Text`，日期/时间/星期的 `Clear`、
+> `AsDate` / `AsTime` / `DayOfWeek` 等）不受影响，并会按值变化正常触发 `OnChange`。
 
 ### 右键菜单自定义（日期 / 星期 / 时间）
 
@@ -328,9 +495,10 @@ StWeekEdit1.ShowClear := False;
   - 否则（Delphi 7 / 2007）：使用 GBK（CP936）字节字面量（如 `#$C4#$EA` = 年）。
 - **条件编译点**：
   - 单元引用：`RTLVersion >= 23.0`（XE2+）使用 `Winapi.Windows` / `Vcl.Controls` 等命名空间单元，
-    旧版使用 `Windows` / `Controls`；因此新版 `dcc32` 无需额外 `-NS` 参数即可直接编译；
+    旧版使用 `Windows` / `Controls`；因此新版 `dcc32` 无需额外 `-NS` 参数即可直接编译（Toast 三个单元同样如此）；
   - `OnMouseEnter` / `OnMouseLeave` 发布属性：`RTLVersion >= 18.0`（Delphi 2006+）才发布，D7 自动省略；
-  - 时间控件预设值使用 `SetLength` + 逐项赋值，不使用 D7 不支持的动态数组字面量。
+  - Toast 定时器 ID 类型按版本区分（`UINT_PTR` / `UINT`）；
+  - 时间控件预设值使用 `SetLength` + 逐项赋值，不使用 D7 不支持的动态数组字面量；`TInlineEdit.Alignment` 在 D7 用 `GetWindowLong` / `SetWindowLong` 设置编辑框样式。
 - **包目录分离**：`packages/Delphi7`、`packages/Delphi2007`、`packages/Delphi10.3`、`packages/Delphi13`
   各自拥有同名 `StControlsRun` / `StControlsDsgn` 包工程与 `build.bat`，通过 `..\..\*.pas`
   引用根目录源码；编译产物留在各自目录，互不干扰，也不会污染源码目录。
@@ -339,15 +507,16 @@ StWeekEdit1.ShowClear := False;
 
 ## 图标资源
 
-四个 24×24 16 色位图由 `gen_bmp.py` 生成（`clock.bmp` 时钟、`date.bmp` 日历、
-`week.bmp` 星期条、`edit.bmp` 编辑标签），再由资源脚本 `icons.rc` 编译为 `icons.res`：
+五个 24×24 16 色位图由 `gen_bmp.py` 生成（`clock.bmp` 时钟、`date.bmp` 日历、
+`week.bmp` 星期条、`edit.bmp` 编辑标签、`toast.bmp` 通知气泡），再由资源脚本 `icons.rc`
+编译为 `icons.res`：
 
 ```bat
 python gen_bmp.py
 brcc32 icons.rc
 ```
 
-`icons.rc` 的资源名必须与组件类名大写一致：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT`。
+`icons.rc` 的资源名必须与组件类名大写一致：`TSTDATEEDIT`、`TSTWEEKEDIT`、`TSTTIMEEDIT`、`TINLINEEDIT`、`TSTTOAST`。
 
 ---
 
@@ -357,18 +526,25 @@ brcc32 icons.rc
   `packages/<版本>/` 重新编译。
 - **运行时包链接还是静态链接？** 安装设计期包后，把控件拖到窗体时 IDE 会提示加入
   `StControlsRun` 运行时包；发布程序时随附 `StControlsRun.bpl` 或改为静态链接均可。
+- **还能同时安装原来的 StToastPack 吗？** 不能。StToastPack 的功能已全部合并进 StControls
+  （`StToastTypes.pas`、`StToastCore.pas`、`StToastManager.pas`）并做过增强；旧包与本包存在同名单元，
+  同时安装会导致重复注册或路径冲突。请先卸载旧的 StToast 设计期包并移除旧
+  `StToastPack_*.bpl` / `.dcp`，再安装 StControls。
 - **为什么星期控件的 `Value` 是数字字符串？** 便于 DFM 持久化与跨版本传递（`'0'`–`'7'` 为纯 ASCII）；
-  界面显示请读取 `DisplayText` / `DayName`。
-- **为什么组件面板顺序不是“日期、星期、时间、编辑框”？** Delphi 7 会把组件面板各页的顺序
+  界面显示请读取 `DisplayText` / `DayName`，代码中也可直接读写 `DayOfWeek: Integer`。
+- **为什么组件面板顺序不是“日期、星期、时间、编辑框、Toast”？** Delphi 7 会把组件面板各页的顺序
   缓存在注册表 `HKCU\Software\Borland\Delphi\7.0\Palette`（值名 `StControls`）。若之前装过
   旧版包，IDE 会沿用旧顺序并把新增控件追加到末尾，不会按 `RegisterComponents` 的新顺序重排。
   解决：关闭 Delphi 7，删除该 `StControls` 值（或改为
-  `StDateEdit.TStDateEdit;StWeekEdit.TStWeekEdit;StTimeEdit.TStTimeEdit;InlineEdit_vcl.TInlineEdit;`），
+  `StDateEdit.TStDateEdit;StWeekEdit.TStWeekEdit;StTimeEdit.TStTimeEdit;InlineEdit_vcl.TInlineEdit;StToastManager.TStToast;`），
   再启动 IDE 即按注册顺序显示。全新安装无需处理。
 - **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
-  363 项断言（覆盖日期联动、闰年、菜单条目与点击、自定义菜单集合与越界收敛、`ShowClear` /
+  482 项断言（覆盖日期联动、闰年、菜单条目与点击、自定义菜单集合与越界收敛、`ShowClear` /
   `ShowClearAll` 开关、星期选择、时间预设、行内编辑提交/取消、`ReadOnly` 只读行为、
-  `Text` 跟随 `Name`、DFM 流持久化、绘制与命中测试），两个版本均全部通过。
+  `Text` 跟随 `Name`、DFM 流持久化、绘制与命中测试，以及新增的 `OnChange`、`AsDate` / `AsTime` /
+  `AsMilliseconds`、`Hour` 等分段属性、`Clear` / `SetToday` / `SetNow` / `SetTime` / `StepSegment`、
+  `DayOfWeek` 写入、`Alignment`，Toast 的进度条、暂停、换行、左右键与关闭按钮、重复合并、
+  `MaxCount` 淘汰、各定位与固定坐标、`CloseAll` / 事件通知、全局函数与释放清理），两个版本均全部通过。
 
 ---
 

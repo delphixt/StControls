@@ -33,7 +33,10 @@ type
     FOnLabelContext: TInlineEditLabelContextEvent;
     FEditColor: TColor;
     FEditBorderColor: TColor;
+    FAlignment: TAlignment;
+    FOnChange: TNotifyEvent;
     procedure EnsureEdit;
+    procedure ApplyEditAlignment;
     procedure ShowEditor;
     procedure HideEditor;
     procedure EditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -42,6 +45,7 @@ type
     procedure DoCommit(const NewText: string);
     procedure SetText(const Value: string);
     procedure SetReadOnly(Value: Boolean);
+    procedure SetAlignment(Value: TAlignment);
     procedure DrawTo(ACanvas: TCanvas);
     procedure WMSetFocus(var M: TWMSetFocus); message WM_SETFOCUS;
     procedure WMContextMenu(var M: TMessage); message WM_CONTEXTMENU;
@@ -65,6 +69,8 @@ type
   published
     property Text: string read FText write SetText;
     property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    property Alignment: TAlignment read FAlignment write SetAlignment default taLeftJustify;
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnCommit: TInlineEditCommitEvent read FOnCommit write FOnCommit;
     property OnLabelContext: TInlineEditLabelContextEvent read FOnLabelContext write FOnLabelContext;
     property EditColor: TColor read FEditColor write FEditColor default clWindow;
@@ -105,6 +111,7 @@ begin
   FEdit := nil;
   FEditColor := clWindow;
   FEditBorderColor := clHighlight;
+  FAlignment := taLeftJustify;
   TabStop := True;
   Width := 180;
   Height := 24;
@@ -119,14 +126,18 @@ begin
 end;
 
 procedure TInlineEdit.SetText(const Value: string);
+var
+  Changed: Boolean;
 begin
-  if FText <> Value then
+  Changed := FText <> Value;
+  if Changed then
   begin
     FText := Value;
     if not FEditing then Invalidate;
   end;
   // Text equal to the component Name stays in "default" mode (follows renames)
   FAutoText := (Value = Name);
+  if Changed and Assigned(FOnChange) then FOnChange(Self);
 end;
 
 procedure TInlineEdit.SetName(const NewName: TComponentName);
@@ -136,6 +147,17 @@ begin
   begin
     FText := NewName;
     if not FEditing then Invalidate;
+    if Assigned(FOnChange) then FOnChange(Self);
+  end;
+end;
+
+procedure TInlineEdit.SetAlignment(Value: TAlignment);
+begin
+  if FAlignment <> Value then
+  begin
+    FAlignment := Value;
+    if (FEdit <> nil) and FEdit.HandleAllocated then ApplyEditAlignment;
+    Invalidate;
   end;
 end;
 
@@ -167,7 +189,28 @@ begin
     FEdit.OnKeyDown := EditKeyDown;
     FEdit.OnKeyPress := EditKeyPress;
     FEdit.OnExit := EditExit;
+    ApplyEditAlignment;
   end;
+end;
+
+procedure TInlineEdit.ApplyEditAlignment;
+var
+  Style: LongInt;
+begin
+  if FEdit = nil then Exit;
+  // Delphi 7's TEdit has no Alignment property; set the Win32 edit style bits.
+  Style := GetWindowLong(FEdit.Handle, GWL_STYLE);
+  Style := Style and not (ES_LEFT or ES_CENTER or ES_RIGHT);
+  case FAlignment of
+    taCenter:       Style := Style or ES_CENTER;
+    taRightJustify: Style := Style or ES_RIGHT;
+  else
+    Style := Style or ES_LEFT;
+  end;
+  SetWindowLong(FEdit.Handle, GWL_STYLE, Style);
+  SetWindowPos(FEdit.Handle, 0, 0, 0, 0, 0,
+    SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_FRAMECHANGED);
+  Invalidate;
 end;
 
 procedure TInlineEdit.ShowEditor;
@@ -202,10 +245,14 @@ begin
 end;
 
 procedure TInlineEdit.DoCommit(const NewText: string);
+var
+  Changed: Boolean;
 begin
+  Changed := FText <> NewText;
   FText := NewText;
   FAutoText := (NewText = Name);
   HideEditor;
+  if Changed and Assigned(FOnChange) then FOnChange(Self);
   if Assigned(FOnCommit) then FOnCommit(Self, NewText);
 end;
 
@@ -350,7 +397,7 @@ end;
 procedure TInlineEdit.DrawTo(ACanvas: TCanvas);
 var
   R: TRect;
-  TxtH: Integer;
+  TxtH, TX: Integer;
 begin
   ACanvas.Font := Font;
 
@@ -367,7 +414,13 @@ begin
   R := Rect(0, 0, Width, Height);
   TxtH := ACanvas.TextHeight(FText);
   ACanvas.Font.Color := Font.Color;
-  ACanvas.TextRect(R, 1, (Height - TxtH) div 2, FText);
+  case FAlignment of
+    taCenter:       TX := (Width - ACanvas.TextWidth(FText)) div 2;
+    taRightJustify: TX := Width - ACanvas.TextWidth(FText) - 1;
+  else
+    TX := 1;
+  end;
+  ACanvas.TextRect(R, TX, (Height - TxtH) div 2, FText);
 end;
 
 end.

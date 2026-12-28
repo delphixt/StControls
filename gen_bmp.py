@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """生成 24x24 16色 BMP 文件，供 brcc32 编译成组件图标资源。
 
-生成四个 BMP：clock.bmp(时钟)、edit.bmp(可编辑标签)、date.bmp(日历) 和 week.bmp(星期)。
+生成五个 BMP：clock.bmp(时钟)、edit.bmp(可编辑标签)、date.bmp(日历)、week.bmp(星期) 和 toast.bmp(消息气泡)。
 """
 import struct, math
 
@@ -105,6 +105,32 @@ def week(x, y):
             idx = 6 if i == 6 else 5
     return idx
 
+def toast(x, y):
+    """消息通知图标：蓝色圆角气泡 + 橙色/白色文本线 + 左下角气泡尾。"""
+    idx = 0
+    # 气泡主体
+    if 2 <= x <= 21 and 4 <= y <= 17:
+        idx = 1
+    # 圆角
+    if (x, y) in ((2, 4), (21, 4), (2, 17), (21, 17)):
+        idx = 0
+    # 左下角气泡尾
+    if y == 18 and 5 <= x <= 8:
+        idx = 1
+    if y == 19 and 5 <= x <= 7:
+        idx = 1
+    if y == 20 and 5 <= x <= 6:
+        idx = 1
+    # 文本线：第一行橙色强调，其余白色
+    if y == 8 and 5 <= x <= 17:
+        idx = 6
+    if y == 11 and 5 <= x <= 15:
+        idx = 2
+    if y == 14 and 5 <= x <= 12:
+        idx = 2
+    return idx
+
+
 def make_bmp(path, drawer):
     pixels = [[drawer(x, y) for x in range(SIZE)] for y in range(SIZE)]
     row_size = ((4 * SIZE + 31) // 32) * 4   # 16色 4bpp，每行字节
@@ -151,3 +177,4 @@ make_bmp('clock.bmp', clock)
 make_bmp('edit.bmp', edit)
 make_bmp('date.bmp', date)
 make_bmp('week.bmp', week)
+make_bmp('toast.bmp', toast)

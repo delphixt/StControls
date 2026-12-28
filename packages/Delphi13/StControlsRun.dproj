@@ -36,6 +36,9 @@
         <DCCReference Include="..\..\StWeekEdit.pas"/>
         <DCCReference Include="..\..\StTimeEdit.pas"/>
         <DCCReference Include="..\..\InlineEdit_vcl.pas"/>
+        <DCCReference Include="..\..\StToastTypes.pas"/>
+        <DCCReference Include="..\..\StToastCore.pas"/>
+        <DCCReference Include="..\..\StToastManager.pas"/>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

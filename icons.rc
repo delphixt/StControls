@@ -1,7 +1,8 @@
 // StControls component palette icon resources.
 // Resource names must match the uppercase component class names:
-// TSTDATEEDIT / TSTWEEKEDIT / TSTTIMEEDIT / TINLINEEDIT
+// TSTDATEEDIT / TSTWEEKEDIT / TSTTIMEEDIT / TINLINEEDIT / TSTTOAST
 TSTDATEEDIT BITMAP "date.bmp"
 TSTWEEKEDIT BITMAP "week.bmp"
 TSTTIMEEDIT BITMAP "clock.bmp"
 TINLINEEDIT BITMAP "edit.bmp"
+TSTTOAST BITMAP "toast.bmp"

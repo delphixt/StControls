@@ -39,6 +39,8 @@ type
     FHotSeg: Char;                   // 'y' = year, 'm' = month, 'd' = day, #0 = none
     FBound: array[0..10] of Integer; // 11 character boundaries
     FTextTop, FCharH, FLabelTop: Integer;
+    FOnChange: TNotifyEvent;         // fired whenever the value really changes
+    FLastValue: string;              // last value reported to OnChange
     function  GetDisplayText: string;
     function  GetValue: string;
     function  GetSelStart: Integer;
@@ -46,6 +48,10 @@ type
     function  GetYear: Integer;
     function  GetMonth: Integer;
     function  GetDay: Integer;
+    function  GetAsDate: TDateTime;
+    procedure SetAsDate(AValue: TDateTime);
+    function  GetIsEmpty: Boolean;
+    function  GetIsComplete: Boolean;
     procedure Render;
     procedure FocusIfPossible;
     procedure Layout(ACanvas: TCanvas; const S: string);
@@ -90,10 +96,15 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor  Destroy; override;
     procedure   SetValue(const S: string);
-    function    AsDate: TDateTime;
+    procedure   Clear;
+    procedure   SetToday;
+    procedure   StepSegment(Delta: Integer);
     function    DayMenuCount: Integer;
 
     property DisplayText: string read GetDisplayText;
+    property AsDate: TDateTime read GetAsDate write SetAsDate;
+    property IsEmpty: Boolean read GetIsEmpty;
+    property IsComplete: Boolean read GetIsComplete;
     property Year: Integer read GetYear;
     property Month: Integer read GetMonth;
     property Day: Integer read GetDay;
@@ -138,6 +149,7 @@ type
     property OnMouseLeave;
 {$IFEND}
 
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnSegmentMenuPopup: TStDateContextPopupEvent
       read FOnSegmentMenuPopup write FOnSegmentMenuPopup;
 
@@ -221,6 +233,7 @@ var
 begin
   inherited Create(AOwner);
   FDigits := '00000000';             // initial 0000-00-00: nothing entered yet
+  FLastValue := '0000-00-00';
   FActive := 0;
   FReadOnly := False;
   FShowClear := True;
@@ -340,8 +353,16 @@ begin
 end;
 
 procedure TStDateEdit.Render;
+var
+  V: string;
 begin
   Invalidate;
+  V := GetValue;
+  if V <> FLastValue then
+  begin
+    FLastValue := V;
+    if Assigned(FOnChange) then FOnChange(Self);
+  end;
 end;
 
 procedure TStDateEdit.FocusIfPossible;
@@ -389,12 +410,104 @@ begin
   Result := (M <= 12) and (D <= DaysInMonth(Y, M));
 end;
 
-function TStDateEdit.AsDate: TDateTime;
+function TStDateEdit.GetAsDate: TDateTime;
 begin
   if (Year >= 1) and (Month >= 1) and (Month <= 12) and (Day >= 1) and IsValid then
     Result := EncodeDate(Year, Month, Day)
   else
     Result := 0;
+end;
+
+procedure TStDateEdit.SetAsDate(AValue: TDateTime);
+var
+  Y, M, D: Word;
+begin
+  if AValue <= 0 then
+  begin
+    DeleteAll;
+    Exit;
+  end;
+  DecodeDate(AValue, Y, M, D);
+  if (Y < 1) or (Y > 9999) then
+  begin
+    DeleteAll;
+    Exit;
+  end;
+  SetValue(PadInt(Y, 4) + '-' + PadInt(M, 2) + '-' + PadInt(D, 2));
+end;
+
+function TStDateEdit.GetIsEmpty: Boolean;
+begin
+  Result := (Year = 0) and (Month = 0) and (Day = 0);
+end;
+
+function TStDateEdit.GetIsComplete: Boolean;
+begin
+  Result := (Year >= 1) and (Month >= 1) and (Month <= 12) and (Day >= 1) and
+    IsValid;
+end;
+
+procedure TStDateEdit.Clear;
+begin
+  DeleteAll;
+end;
+
+procedure TStDateEdit.SetToday;
+begin
+  SetAsDate(Date);
+end;
+
+procedure TStDateEdit.StepSegment(Delta: Integer);
+var
+  Y, M, D, MaxD: Integer;
+begin
+  if FSelAll then
+  begin
+    FSelAll := False;
+    FActive := 0;
+  end;
+  Y := Year;
+  M := Month;
+  D := Day;
+  case SegmentOfSlot(FActive) of
+    'y':
+      begin
+        if Y = 0 then
+          Y := CurrentYear
+        else
+        begin
+          Inc(Y, Delta);
+          if Y < 1 then Y := 1;
+          if Y > 9999 then Y := 9999;
+        end;
+      end;
+    'm':
+      begin
+        if M = 0 then
+        begin
+          if Delta > 0 then M := 1 else M := 12;
+        end
+        else
+          M := ((M - 1 + Delta) mod 12 + 12) mod 12 + 1;
+      end;
+    'd':
+      begin
+        MaxD := DaysInMonth(Y, M);
+        if D = 0 then
+        begin
+          if Delta > 0 then D := 1 else D := MaxD;
+        end
+        else
+          D := ((D - 1 + Delta) mod MaxD + MaxD) mod MaxD + 1;
+      end;
+  end;
+  // changing year/month can make the day overflow -> clamp to month end
+  MaxD := DaysInMonth(Y, M);
+  if (M >= 1) and (M <= 12) and (D > MaxD) then D := MaxD;
+  FDigits := PadInt(Y, 4) + PadInt(M, 2) + PadInt(D, 2);
+  FSelAll := False;
+  FCaretVisible := True;
+  Render;
 end;
 
 function TStDateEdit.DayMenuCount: Integer;
@@ -825,6 +938,8 @@ begin
         FCaretVisible := True;
         Render;
       end;
+    VK_UP: StepSegment(1);
+    VK_DOWN: StepSegment(-1);
     VK_RETURN: LeaveEdit;
     VK_ESCAPE: RevertEdit;
   end;

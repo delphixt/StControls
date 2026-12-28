@@ -39,10 +39,20 @@ type
     FHotSeg: Char;                   // 'h','m','s','x' or #0
     FBound: array[0..12] of Integer; // 13 character boundaries
     FTextTop, FCharH, FLabelTop: Integer;
+    FOnChange: TNotifyEvent;         // fired whenever the value really changes
+    FLastValue: string;              // last value reported to OnChange
     function  GetDisplayText: string;
     function  GetValue: string;
     function  GetSelStart: Integer;
     function  GetSelLength: Integer;
+    function  GetHour: Integer;
+    function  GetMinute: Integer;
+    function  GetSecond: Integer;
+    function  GetMillisecond: Integer;
+    function  GetAsMilliseconds: Int64;
+    procedure SetAsMilliseconds(AValue: Int64);
+    function  GetAsTime: TDateTime;
+    procedure SetAsTime(AValue: TDateTime);
     procedure Render;
     procedure FocusIfPossible;
     procedure Layout(ACanvas: TCanvas; const S: string);
@@ -52,6 +62,7 @@ type
     function  BoundaryAtX(X: Integer): Integer;
     function  CharIndexAtX(X: Integer): Integer;
     function  SegmentOfChar(C: Integer): Char;
+    function  SegmentOfSlot(Slot: Integer): Char;
     function  HintOfSegment(Seg: Char): string;
     procedure SetCaret(B: Integer);
     procedure SetReadOnly(Value: Boolean);
@@ -87,9 +98,18 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor  Destroy; override;
     procedure   SetValue(const S: string);
-    function    AsMilliseconds: Int64;
+    procedure   Clear;
+    procedure   SetTime(AHour, AMinute, ASecond, AMillisecond: Integer);
+    procedure   SetNow;
+    procedure   StepSegment(Delta: Integer);
 
     property DisplayText: string read GetDisplayText;
+    property Hour: Integer read GetHour;
+    property Minute: Integer read GetMinute;
+    property Second: Integer read GetSecond;
+    property Millisecond: Integer read GetMillisecond;
+    property AsMilliseconds: Int64 read GetAsMilliseconds write SetAsMilliseconds;
+    property AsTime: TDateTime read GetAsTime write SetAsTime;
     property CaretSlot: Integer read FActive;
     property Editing: Boolean read FEditing;
     property SelStart: Integer read GetSelStart;
@@ -133,6 +153,7 @@ type
     property OnMouseLeave;
 {$IFEND}
 
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnSegmentMenuPopup: TStTimeContextPopupEvent
       read FOnSegmentMenuPopup write FOnSegmentMenuPopup;
 
@@ -174,6 +195,13 @@ const
   CL_BADGE_BG  : TColor = $00FFF0E8;
 
   MENU_TAG_BASE = 1000;
+  MS_PER_DAY   = 86400000;
+
+function PadInt(V, W: Integer): string;
+begin
+  Result := IntToStr(V);
+  while Length(Result) < W do Result := '0' + Result;
+end;
 
 constructor TStTimeEdit.Create(AOwner: TComponent);
 var
@@ -181,6 +209,7 @@ var
 begin
   inherited Create(AOwner);
   FDigits := '223000000';
+  FLastValue := '22:30:00,000';
   FActive := 0;
   FReadOnly := False;
   FShowClear := True;
@@ -296,8 +325,16 @@ begin
 end;
 
 procedure TStTimeEdit.Render;
+var
+  V: string;
 begin
   Invalidate;
+  V := GetValue;
+  if V <> FLastValue then
+  begin
+    FLastValue := V;
+    if Assigned(FOnChange) then FOnChange(Self);
+  end;
 end;
 
 procedure TStTimeEdit.FocusIfPossible;
@@ -408,6 +445,18 @@ begin
     3, 4:     Result := 'm';
     6, 7:     Result := 's';
     9, 10, 11: Result := 'x';
+  else
+    Result := #0;
+  end;
+end;
+
+function TStTimeEdit.SegmentOfSlot(Slot: Integer): Char;
+begin
+  case Slot of
+    0, 1:    Result := 'h';
+    2, 3:    Result := 'm';
+    4, 5:    Result := 's';
+    6, 7, 8: Result := 'x';
   else
     Result := #0;
   end;
@@ -729,6 +778,8 @@ begin
         FCaretVisible := True;
         Render;
       end;
+    VK_UP: StepSegment(1);
+    VK_DOWN: StepSegment(-1);
     VK_RETURN: LeaveEdit;
     VK_ESCAPE: RevertEdit;
   end;
@@ -945,14 +996,108 @@ begin
   else ApplyPreset(Char(T div MENU_TAG_BASE), T mod MENU_TAG_BASE);
 end;
 
-function TStTimeEdit.AsMilliseconds: Int64;
-  function V(A, B: Integer): Integer;
-  begin
-    Result := StrToIntDef(Copy(FDigits, A, B - A + 1), 0);
-  end;
+function TStTimeEdit.GetHour: Integer;
 begin
-  Result := Int64(V(1, 2)) * 3600000 + Int64(V(3, 4)) * 60000
-          + Int64(V(5, 6)) * 1000 + V(7, 9);
+  Result := StrToIntDef(Copy(FDigits, 1, 2), 0);
+end;
+
+function TStTimeEdit.GetMinute: Integer;
+begin
+  Result := StrToIntDef(Copy(FDigits, 3, 2), 0);
+end;
+
+function TStTimeEdit.GetSecond: Integer;
+begin
+  Result := StrToIntDef(Copy(FDigits, 5, 2), 0);
+end;
+
+function TStTimeEdit.GetMillisecond: Integer;
+begin
+  Result := StrToIntDef(Copy(FDigits, 7, 3), 0);
+end;
+
+function TStTimeEdit.GetAsMilliseconds: Int64;
+begin
+  Result := Int64(GetHour) * 3600000 + Int64(GetMinute) * 60000
+          + Int64(GetSecond) * 1000 + GetMillisecond;
+end;
+
+procedure TStTimeEdit.SetAsMilliseconds(AValue: Int64);
+var
+  H, M, S, MS: Integer;
+begin
+  if AValue < 0 then AValue := 0;
+  AValue := AValue mod MS_PER_DAY;
+  H := Integer(AValue div 3600000);
+  M := Integer((AValue div 60000) mod 60);
+  S := Integer((AValue div 1000) mod 60);
+  MS := Integer(AValue mod 1000);
+  SetTime(H, M, S, MS);
+end;
+
+function TStTimeEdit.GetAsTime: TDateTime;
+begin
+  Result := GetAsMilliseconds / MS_PER_DAY;
+end;
+
+procedure TStTimeEdit.SetAsTime(AValue: TDateTime);
+var
+  MS: Int64;
+begin
+  if AValue < 0 then AValue := 0;
+  MS := Round(Frac(AValue) * MS_PER_DAY);
+  SetAsMilliseconds(MS);
+end;
+
+procedure TStTimeEdit.SetTime(AHour, AMinute, ASecond, AMillisecond: Integer);
+begin
+  if AHour < 0 then AHour := 0 else if AHour > 23 then AHour := 23;
+  if AMinute < 0 then AMinute := 0 else if AMinute > 59 then AMinute := 59;
+  if ASecond < 0 then ASecond := 0 else if ASecond > 59 then ASecond := 59;
+  if AMillisecond < 0 then AMillisecond := 0
+  else if AMillisecond > 999 then AMillisecond := 999;
+  FDigits := PadInt(AHour, 2) + PadInt(AMinute, 2) +
+    PadInt(ASecond, 2) + PadInt(AMillisecond, 3);
+  FSelAll := False;
+  Render;
+end;
+
+procedure TStTimeEdit.SetNow;
+var
+  H, M, S, MS: Word;
+begin
+  DecodeTime(Now, H, M, S, MS);
+  SetTime(H, M, S, MS);
+end;
+
+procedure TStTimeEdit.Clear;
+begin
+  DeleteAll;
+end;
+
+procedure TStTimeEdit.StepSegment(Delta: Integer);
+var
+  H, M, S, MS: Integer;
+begin
+  if FSelAll then
+  begin
+    FSelAll := False;
+    FActive := 0;
+  end;
+  H := GetHour;
+  M := GetMinute;
+  S := GetSecond;
+  MS := GetMillisecond;
+  case SegmentOfSlot(FActive) of
+    'h': H := (H + Delta + 24) mod 24;
+    'm': M := (M + Delta + 60) mod 60;
+    's': S := (S + Delta + 60) mod 60;
+    'x': MS := (MS + Delta + 1000) mod 1000;
+  end;
+  FDigits := PadInt(H, 2) + PadInt(M, 2) + PadInt(S, 2) + PadInt(MS, 3);
+  FSelAll := False;
+  FCaretVisible := True;
+  Render;
 end;
 
 procedure TStTimeEdit.TestActivate;

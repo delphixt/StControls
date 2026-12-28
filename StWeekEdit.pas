@@ -42,6 +42,8 @@ type
     FHotSeg: Char;                   // 'w' = weekday text, #0 = none
     FBound: array[0..3] of Integer;  // text boundaries (0, 2, 3 are used)
     FTextTop, FCharH, FLabelTop: Integer;
+    FOnChange: TNotifyEvent;         // fired whenever the value really changes
+    FLastValue: string;              // last value reported to OnChange
     function  GetDisplayText: string;
     function  GetValue: string;
     function  GetSelStart: Integer;
@@ -58,6 +60,7 @@ type
     procedure ApplyPreset(Value: Integer);
     procedure StepDay(Delta: Integer);
     procedure SetReadOnly(Value: Boolean);
+    procedure SetDayOfWeek(AValue: Integer);
     procedure SetWeekItems(Value: TStIntMenuItems);
     function  IsWeekItemsStored: Boolean;
     procedure ActivateEdit;
@@ -84,7 +87,7 @@ type
     procedure   Clear;
 
     property DisplayText: string read GetDisplayText;
-    property DayOfWeek: Integer read FDay;      // 0 empty, 1 Monday .. 7 Sunday
+    property DayOfWeek: Integer read FDay write SetDayOfWeek; // 0 empty, 1 Monday .. 7 Sunday
     property DayName: string read GetDayName;   // '' when empty
     property Editing: Boolean read FEditing;
     property SelStart: Integer read GetSelStart;
@@ -123,6 +126,7 @@ type
     property OnMouseLeave;
 {$IFEND}
 
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnSegmentMenuPopup: TStWeekContextPopupEvent
       read FOnSegmentMenuPopup write FOnSegmentMenuPopup;
 
@@ -227,6 +231,7 @@ var
 begin
   inherited Create(AOwner);
   FDay := 0;
+  FLastValue := '0';
   FReadOnly := False;
   FShowClear := True;
   FHotSeg := #0;
@@ -309,8 +314,16 @@ begin
 end;
 
 procedure TStWeekEdit.Render;
+var
+  V: string;
 begin
   Invalidate;
+  V := GetValue;
+  if V <> FLastValue then
+  begin
+    FLastValue := V;
+    if Assigned(FOnChange) then FOnChange(Self);
+  end;
 end;
 
 procedure TStWeekEdit.FocusIfPossible;
@@ -344,6 +357,19 @@ begin
   FSelAll := False;
   FCaretVisible := True;
   Render;
+end;
+
+procedure TStWeekEdit.SetDayOfWeek(AValue: Integer);
+begin
+  if AValue < 0 then AValue := 0
+  else if AValue > 7 then AValue := 7;
+  if FDay <> AValue then
+  begin
+    FDay := AValue;
+    FSelAll := False;
+    FCaretVisible := True;
+    Render;
+  end;
 end;
 
 procedure TStWeekEdit.SetReadOnly(Value: Boolean);
