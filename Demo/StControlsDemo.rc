@@ -1,0 +1,3 @@
+// StControls demo application manifest resource.
+// Compile with: brcc32 StControlsDemo.rc
+1 24 "StControlsDemo.manifest"
