@@ -113,8 +113,8 @@ StControls/
 │   └── README.md           # Demo 说明与逐组件覆盖清单
 ├── DemoDFM/                # 完整示例工程（DFM 设计期声明、运行期零创建、属性在代码中赋值）
 │   ├── StControlsDemoDFM.dpr    # 工程入口（支持 --selftest 自检）
-│   ├── StControlsDemoDFMForm.dfm    # 设计期窗体：全部控件与组件（纯 ASCII）
-│   ├── StControlsDemoDFMForm.pas    # 主窗体逻辑、属性赋值、Tag 事件分发与 201 项自检
+│   ├── StControlsDemoDFMMain.dfm    # 设计期窗体：全部控件与组件（纯 ASCII）
+│   ├── StControlsDemoDFMMain.pas    # 主窗体逻辑、属性赋值、Tag 事件分发与 201 项自检
 │   ├── StControlsDemoDFMText.pas    # ASCII 字符串表（Unicode 码点 / GBK 字节）
 │   ├── StControlsDemoDFM.manifest / .rc / .res  # 应用清单资源（comctl32 v6）
 │   ├── build.bat           # 一键编译并自动运行自检
@@ -235,7 +235,7 @@ StControlsDemo.exe
 [`DemoDFM/`](DemoDFM/README.md) 是一套与 `Demo/` 界面、页签、按钮完全对应的示例工程，
 但构建方式改为**设计期 DFM**：
 
-- `StControlsDemoDFMForm.dfm` 声明了窗体上的全部 **309 个对象**：五个组件的 10 个实例
+- `StControlsDemoDFMMain.dfm` 声明了窗体上的全部 **309 个对象**：五个组件的 10 个实例
   （`StDateMain` / `StDateSecond`、`StWeekMain` / `StWeekSecond`、`StTimeMain` / `StTimeSecond`、
   `InlineEditDemo` / `InlineSecond`、`ToastMain` / `ToastAlt`）、140 个按钮、84 个标签、
   20 个复选框、17 个编辑框、7 个滚动区、4 个下拉框、12 个面板、8 个页签、2 个 `TPageControl`、
@@ -246,7 +246,11 @@ StControlsDemo.exe
 - DFM 只使用 D7 与 D13 共有的属性，且为纯 ASCII；中文文案集中在 `StControlsDemoDFMText.pas`，
   在 `ApplyLocalization` 中赋值给 `Caption`，因此同一份 DFM 在 D7 与 D13 下都能直接加载；
 - 覆盖全部组件属性 / 方法 / 事件与全局 `Toast*` 函数，并演示了 `Name` 重命名会解除 VCL 字段绑定的
-  正确处理方式（详见 [`DemoDFM/README.md`](DemoDFM/README.md) 第 2.4 节）。
+  正确处理方式（详见 [`DemoDFM/README.md`](DemoDFM/README.md) 第 2.4 节）；
+- 可在 Delphi 7 IDE 中直接打开工程并用窗体设计器查看：保留接口段窗体变量
+  `StControlsDemoDFMForm`、DPR 中 `Application.Title` 使用字符串字面量、清单标识为
+  `StControls.Demo.Dfm`（这三处是 D7 IDE 正常加载窗体所必需的，原因见
+  [`DemoDFM/README.md`](DemoDFM/README.md) 第 3.3 节）。
 
 ![StControls 设计期 DFM 示例 Demo](docs/demo_dfm.png)
 

@@ -1,12 +1,12 @@
-unit StControlsDemoDFMForm;
+unit StControlsDemoDFMMain;
 
-{ StControlsDemoDFMForm.pas
+{ StControlsDemoDFMMain.pas
   Detailed DFM-based demo for the StControls package:
   TStDateEdit, TStWeekEdit, TStTimeEdit, TInlineEdit and TStToast.
 
   Design-time / run-time split:
     * EVERY control, menu, timer and non-visual component (including both
-      TStToast instances) is declared in StControlsDemoDFMForm.dfm. This
+      TStToast instances) is declared in StControlsDemoDFMMain.dfm. This
       unit never creates a component at run time.
     * All properties are assigned or modified in code (FormCreate and the
       event handlers below), and every published property, public method
@@ -440,6 +440,14 @@ type
     function RunSelfTest(const AReportFile: string): Boolean;
   end;
 
+var
+  { Interface-level form variable: the Delphi IDE form designer resolves
+    the form through this variable when opening the project, and
+    Application.CreateForm assigns the DFM-streamed instance to it.
+    Do not remove it, and keep the unit name different from this
+    identifier (a unit and a variable cannot share one name). }
+  StControlsDemoDFMForm: TStControlsDemoDFMForm;
+
 implementation
 
 {$R *.dfm}
@@ -527,6 +535,7 @@ begin
   FSilentMode := SameText(ParamStr(1), '--selftest');
   FLoading := True;
   try
+    Application.Title := SDemoAppTitleDFM;
     Font.Name := 'Microsoft YaHei UI';
     Font.Size := 9;
     ApplyLocalization;

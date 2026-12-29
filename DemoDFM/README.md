@@ -13,9 +13,9 @@
 
 | 文件 | 说明 |
 |---|---|
-| `StControlsDemoDFM.dpr` | 工程入口。`Application.CreateForm(TStControlsDemoDFMForm, DemoForm)` 由 DFM 流加载窗体；支持 `--selftest [报告文件]` |
-| `StControlsDemoDFMForm.dfm` | **设计期窗体（纯 ASCII）**：窗体上全部 309 个对象——5 个组件的 10 个实例（含只读第二实例）、140 个 `TButton`、84 个 `TLabel`、20 个 `TCheckBox`、17 个 `TEdit`、7 个 `TScrollBox`、4 个 `TComboBox`、12 个 `TPanel`、8 个 `TTabSheet`、2 个 `TPageControl`、2 个 `TStToast`、1 个 `TMemo`、1 个 `TPopupMenu` + 2 个 `TMenuItem`、1 个 `TTimer` 及根窗体 |
-| `StControlsDemoDFMForm.pas` | 主窗体 `TStControlsDemoDFMForm`（字段全部对应 DFM 对象）。只写逻辑与属性赋值，**不含任何组件 `Create`**（只有 `TestPaintTo` 用的临时 `TBitmap` 与自检报告 `TStringList`） |
+| `StControlsDemoDFM.dpr` | 工程入口。`Application.CreateForm(TStControlsDemoDFMForm, StControlsDemoDFMForm)` 由 DFM 流加载窗体（`StControlsDemoDFMForm` 是 `StControlsDemoDFMMain.pas` 接口段声明的全局窗体变量）；支持 `--selftest [报告文件]` |
+| `StControlsDemoDFMMain.dfm` | **设计期窗体（纯 ASCII）**：窗体上全部 309 个对象——5 个组件的 10 个实例（含只读第二实例）、140 个 `TButton`、84 个 `TLabel`、20 个 `TCheckBox`、17 个 `TEdit`、7 个 `TScrollBox`、4 个 `TComboBox`、12 个 `TPanel`、8 个 `TTabSheet`、2 个 `TPageControl`、2 个 `TStToast`、1 个 `TMemo`、1 个 `TPopupMenu` + 2 个 `TMenuItem`、1 个 `TTimer` 及根窗体 |
+| `StControlsDemoDFMMain.pas` | 主窗体 `TStControlsDemoDFMForm`（字段全部对应 DFM 对象，接口段含全局窗体变量 `var StControlsDemoDFMForm: TStControlsDemoDFMForm;`）。只写逻辑与属性赋值，**不含任何组件 `Create`**（只有 `TestPaintTo` 用的临时 `TBitmap` 与自检报告 `TStringList`） |
 | `StControlsDemoDFMText.pas` | 界面字符串表。源码纯 ASCII：Unicode 版用 `#$XXXX` 码点，Ansi 版用 GBK 字节；DFM 里只放英文占位，中文标题在 `ApplyLocalization` 中统一赋值，因此 DFM 本身保持纯 ASCII、可跨代码页使用 |
 | `StControlsDemoDFM.manifest` / `.rc` / `.res` | 应用清单资源（启用 comctl32 v6 视觉样式）。`.res` 已随仓库提供，`build.bat` 在缺失时会尝试用 `brcc32` 重新生成 |
 | `build.bat` | 一键编译脚本：自动查找 `dcc32.exe`，编译后自动运行自检并打印 `RESULT` 行 |
@@ -123,10 +123,32 @@ dcc32 -B -Q -U".." StControlsDemoDFM.dpr
 
 也可在 IDE 中打开 `StControlsDemoDFM.dpr`，把工程搜索路径 `..`（仓库根目录）加入 `Search path` 后编译。
 `-U".."` 让编译器找到仓库根目录下的组件单元；不需要先安装设计期包即可编译运行 Demo。
-若用 IDE 的窗体设计器打开 `StControlsDemoDFMForm.dfm` 查看，请先安装设计期包（见根 `README.md`），
+若用 IDE 的窗体设计器打开 `StControlsDemoDFMMain.dfm` 查看，请先安装设计期包（见根 `README.md`），
 这样五个组件才能在窗体上正常绘制与选中。
 
-### 3.3 运行与自检
+### 3.3 在 Delphi 7 IDE 中打开工程（已实测）
+
+用 Delphi 7 IDE 打开 `StControlsDemoDFM.dpr` 时，窗体设计器应直接显示 `StControlsDemoDFMForm`
+（标题 `StControls DFM Demo`），不出现任何错误对话框。下面三点是让 D7 IDE 正常加载本窗体所必需的，
+修改工程时请保留：
+
+1. **窗体变量必须声明在接口段**：`StControlsDemoDFMMain.pas` 的 `TStControlsDemoDFMForm` 类声明后、
+   `implementation` 之前必须有
+   `var StControlsDemoDFMForm: TStControlsDemoDFMForm;`。IDE 通过该变量把 `.dfm` 与窗体类关联；
+   同时**单元名不能与该变量同名**（Delphi 7 编译器会报 `Identifier redeclared`），所以单元命名为
+   `StControlsDemoDFMMain` 而不是 `StControlsDemoDFMForm`。若删掉这个变量，IDE 即使不报错也无法
+   打开窗体设计器。
+2. **DPR 中的 `Application.Title` 必须是字符串字面量**：`StControlsDemoDFM.dpr` 写作
+   `Application.Title := 'StControls DFM Demo';`。若改成常量或表达式（例如
+   `Application.Title := SDemoAppTitleDFM;` 或 `ParamStr(0)`），Delphi 7 IDE 打开工程时会报
+   `Error creating form: Error reading file.` 并无法加载窗体（用 `dcc32` 编译运行不受影响，但 IDE 必须用字面量）。
+   中文标题在 `FormCreate` 中另外执行 `Application.Title := SDemoAppTitleDFM;` 设置。
+3. **清单资源标识名**：`StControlsDemoDFM.manifest` 的 `assemblyIdentity` 为
+   `name="StControls.Demo.Dfm"`。若写成 `name="StControls.DemoDFM"`，Delphi 7 IDE 读取 `.res` 时会报
+   `Invalid resource file: Error reading file`。修改清单后需用 `brcc32 StControlsDemoDFM.rc` 重新生成
+   `StControlsDemoDFM.res`（D7 的 brcc32 生成，文件名大小写以 `StControlsDemoDFM.res` 为准）。
+
+### 3.4 运行与自检
 
 - **交互方式**：双击 `StControlsDemoDFM.exe`，切换上方 5 个页签操作。
 - **自检方式**：
