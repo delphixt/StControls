@@ -1,0 +1,3 @@
+// StControls DFM demo application manifest resource.
+// Compile with: brcc32 StControlsDemoDFM.rc
+1 24 "StControlsDemoDFM.manifest"

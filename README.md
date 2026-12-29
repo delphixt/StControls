@@ -18,7 +18,7 @@
 
 ![StControls 控件一览](docs/screens.png)
 
-> 想一次看全所有属性、方法与事件？仓库自带可运行的完整示例工程 **[`Demo/`](Demo/README.md)**（见下文“示例 Demo”）。
+> 想一次看全所有属性、方法与事件？仓库自带两套可运行的完整示例工程：**[`Demo/`](Demo/README.md)**（纯代码构建窗体）与 **[`DemoDFM/`](DemoDFM/README.md)**（全部组件在 DFM 设计期声明、运行期不创建组件、属性在代码中赋值），详见下文“示例 Demo”。
 
 ---
 
@@ -35,7 +35,7 @@
 | **开箱即用的 Toast 通知** | `TStToast` 非可视组件：五种级别、粗体标题、`\|` 换行、九种定位、六种动画、自动堆叠、`MaxCount` 淘汰、重复合并、倒计时进度条、关闭按钮、全部暂停 / 悬停暂停，另有全局单例与 `Toast*` 快捷函数。 |
 | **一套源码，四个版本** | 同一份 Pascal 源码通过 `{$IF RTLVersion ...}` 条件编译兼容四个 Delphi 版本；每个版本一份独立包目录（`.dpk` / `.dproj` / `build.bat`），不复制业务代码。 |
 | **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带五个 24×24 图标。 |
-| **对测试友好** | 每个控件与 Toast 管理器都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`）；[`Demo/`](Demo/README.md) 内置 186 项 `--selftest` 自检断言。 |
+| **对测试友好** | 每个控件与 Toast 管理器都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`）；[`Demo/`](Demo/README.md) 内置 186 项、[`DemoDFM/`](DemoDFM/README.md) 内置 201 项 `--selftest` 自检断言。 |
 
 ---
 
@@ -78,7 +78,7 @@
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
-> 完整示例工程 `Demo/` 在 D7 与 D13 下同样实际编译通过，`--selftest` 的 186 项断言全部通过（D2007 / D10.3 未实测）。
+> 完整示例工程 `Demo/` 与 `DemoDFM/` 在 D7 与 D13 下同样实际编译通过，`--selftest` 的 186 / 201 项断言全部通过（D2007 / D10.3 未实测）。
 
 ---
 
@@ -102,14 +102,23 @@ StControls/
 ├── docs/
 │   ├── poster.png          # 宣传海报
 │   ├── screens.png         # 控件一览图（D7 实际渲染）
-│   └── demo.png            # 完整示例 Demo 界面（Toast 页 + 弹出通知）
-├── Demo/                   # 完整示例工程（5 个组件全部属性 / 方法 / 事件）
+│   ├── demo.png            # 完整示例 Demo（纯代码版）界面（Toast 页 + 弹出通知）
+│   └── demo_dfm.png        # 设计期 DFM 示例 Demo 界面
+├── Demo/                   # 完整示例工程（纯代码构建窗体，5 个组件全部属性 / 方法 / 事件）
 │   ├── StControlsDemo.dpr  # 工程入口（支持 --selftest 自检）
 │   ├── StControlsDemoMain.pas   # 主窗体、5 个页签与 186 项自检
 │   ├── StControlsDemoText.pas   # ASCII 字符串表（Unicode 码点 / GBK 字节）
 │   ├── StControlsDemo.manifest / .rc / .res  # 应用清单资源（comctl32 v6）
 │   ├── build.bat           # 一键编译并自动运行自检
 │   └── README.md           # Demo 说明与逐组件覆盖清单
+├── DemoDFM/                # 完整示例工程（DFM 设计期声明、运行期零创建、属性在代码中赋值）
+│   ├── StControlsDemoDFM.dpr    # 工程入口（支持 --selftest 自检）
+│   ├── StControlsDemoDFMForm.dfm    # 设计期窗体：全部控件与组件（纯 ASCII）
+│   ├── StControlsDemoDFMForm.pas    # 主窗体逻辑、属性赋值、Tag 事件分发与 201 项自检
+│   ├── StControlsDemoDFMText.pas    # ASCII 字符串表（Unicode 码点 / GBK 字节）
+│   ├── StControlsDemoDFM.manifest / .rc / .res  # 应用清单资源（comctl32 v6）
+│   ├── build.bat           # 一键编译并自动运行自检
+│   └── README.md           # DemoDFM 说明与逐组件覆盖清单
 ├── packages/
 │   ├── Delphi7/            # StControlsRun.dpk、StControlsDsgn.dpk、build.bat
 │   ├── Delphi2007/         # 上述文件 + StControlsRun.dproj、StControlsDsgn.dproj
@@ -181,6 +190,19 @@ dcc32 -B StControlsDsgn.dpk
 
 ## 示例 Demo
 
+仓库自带两套可直接编译运行的完整示例工程，覆盖的组件属性、方法、事件与全局函数完全一致：
+
+| | [`Demo/`](Demo/README.md) | [`DemoDFM/`](DemoDFM/README.md) |
+|---|---|---|
+| 窗体构建方式 | **纯代码**：无 DFM，`BuildUI` 中动态创建全部控件 | **设计期 DFM**：全部控件与组件在 `.dfm` 中声明，运行期不创建任何组件 |
+| 属性赋值位置 | 构造时与事件中 | `FormCreate`（`ApplyLocalization` / `ApplyStyles` / `SetInitialValues`）与事件中 |
+| 适合学习 | 运行期动态建界面、组件未安装时的用法 | 安装组件包后在 IDE 中拖放控件、再写代码的常规工程用法 |
+| 事件绑定 | 创建控件后逐控件绑定 | 按 DFM 中的 `Tag` 统一分发（181 个唯一 Tag） |
+| 自检断言 | `RESULT: True  checks=186 failures=0` | `RESULT: True  checks=201 failures=0`（多 10 项 DFM 归属 + 5 项 `ToastAlt` 第二实例） |
+| 实测版本 | Delphi 7 与 Delphi 13 均通过 | Delphi 7 与 Delphi 13 均通过 |
+
+### Demo（纯代码构建窗体）
+
 仓库根目录 [`Demo/`](Demo/README.md) 是一套可直接运行的完整示例工程：纯代码构建的 VCL 窗体，
 **一个页签对应一个组件**，覆盖五个组件的全部专有 published 属性、public 方法与事件，以及全局
 单例 `StToast` / `ToastManager` 和全部 `Toast*` 快捷函数。
@@ -207,6 +229,37 @@ StControlsDemo.exe
 
 `build.bat` 自动选择 D13 / D7 的 `dcc32`（可用 `ST_DCC32` 覆盖），编译后自动运行自检并显示
 `RESULT` 行。各页签与各组件属性 / 方法 / 事件的逐项对应关系见 [`Demo/README.md`](Demo/README.md)。
+
+### DemoDFM（DFM 设计期声明、运行期零创建）
+
+[`DemoDFM/`](DemoDFM/README.md) 是一套与 `Demo/` 界面、页签、按钮完全对应的示例工程，
+但构建方式改为**设计期 DFM**：
+
+- `StControlsDemoDFMForm.dfm` 声明了窗体上的全部 **309 个对象**：五个组件的 10 个实例
+  （`StDateMain` / `StDateSecond`、`StWeekMain` / `StWeekSecond`、`StTimeMain` / `StTimeSecond`、
+  `InlineEditDemo` / `InlineSecond`、`ToastMain` / `ToastAlt`）、140 个按钮、84 个标签、
+  20 个复选框、17 个编辑框、7 个滚动区、4 个下拉框、12 个面板、8 个页签、2 个 `TPageControl`、
+  1 个日志 `TMemo`、右键菜单 `PopupInline` 与 250 ms 定时器 `UiTimer`；
+- 运行期**不创建任何组件**（代码中只有 `TestPaintTo` 用的临时 `TBitmap` 与自检报告 `TStringList`），
+  所有属性都在 `FormCreate`（本地化、样式、初始值、事件绑定、状态同步）与各事件处理器中赋值或修改；
+- 按钮、复选框、下拉框、整数编辑框通过 DFM 中的唯一 `Tag` 映射到统一的事件处理器；
+- DFM 只使用 D7 与 D13 共有的属性，且为纯 ASCII；中文文案集中在 `StControlsDemoDFMText.pas`，
+  在 `ApplyLocalization` 中赋值给 `Caption`，因此同一份 DFM 在 D7 与 D13 下都能直接加载；
+- 覆盖全部组件属性 / 方法 / 事件与全局 `Toast*` 函数，并演示了 `Name` 重命名会解除 VCL 字段绑定的
+  正确处理方式（详见 [`DemoDFM/README.md`](DemoDFM/README.md) 第 2.4 节）。
+
+![StControls 设计期 DFM 示例 Demo](docs/demo_dfm.png)
+
+编译运行：
+
+```bat
+cd DemoDFM
+build.bat
+StControlsDemoDFM.exe
+```
+
+自检：`StControlsDemoDFM.exe --selftest selftest.log` → `RESULT: True  checks=201 failures=0`
+（Delphi 7 与 Delphi 13 均实测通过）。
 
 ---
 
@@ -580,9 +633,11 @@ brcc32 icons.rc
   解决：关闭 Delphi 7，删除该 `StControls` 值（或改为
   `StDateEdit.TStDateEdit;StWeekEdit.TStWeekEdit;StTimeEdit.TStTimeEdit;InlineEdit_vcl.TInlineEdit;StToastManager.TStToast;`），
   再启动 IDE 即按注册顺序显示。全新安装无需处理。
-- **有完整的使用示例吗？** 有。[`Demo/`](Demo/README.md) 是一个可编译运行的完整示例工程，
+- **有完整的使用示例吗？** 有，两套任选。[`Demo/`](Demo/README.md) 是纯代码构建窗体的完整示例工程，
   按“日期 / 星期 / 时间 / 行内编辑 / Toast”五个页签演示全部属性、方法、事件与全局函数，
-  并内置 `--selftest` 自检（186 项断言，D7 与 D13 均全部通过）。
+  并内置 `--selftest` 自检（186 项断言，D7 与 D13 均全部通过）；[`DemoDFM/`](DemoDFM/README.md)
+  界面与覆盖范围相同，但全部控件与组件在 `.dfm` 中设计期声明、运行期不创建组件、属性均在代码中赋值或修改
+  （201 项自检断言，D7 与 D13 均全部通过）。
 - **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
   482 项断言（覆盖日期联动、闰年、菜单条目与点击、自定义菜单集合与越界收敛、`ShowClear` /
   `ShowClearAll` 开关、星期选择、时间预设、行内编辑提交/取消、`ReadOnly` 只读行为、
