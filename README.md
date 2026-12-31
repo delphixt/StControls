@@ -74,7 +74,7 @@
 | **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 482 项断言全部通过 |
 | **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
 | **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
-| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 已用 D13 实际编译通过，同一套自动化测试 482 项断言全部通过 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` + 旧包清理脚本 | 已用 D13 实际编译通过，同一套自动化测试 482 项断言全部通过 |
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
@@ -123,7 +123,7 @@ StControls/
 │   ├── Delphi7/            # StControlsRun.dpk、StControlsDsgn.dpk、build.bat
 │   ├── Delphi2007/         # 上述文件 + StControlsRun.dproj、StControlsDsgn.dproj
 │   ├── Delphi10.3/         # 上述文件 + .dproj
-│   └── Delphi13/           # 上述文件 + .dproj
+│   └── Delphi13/           # 上述文件 + .dproj + cleanup_old_registration.bat/.ps1
 ├── README.md
 └── .gitignore
 ```
@@ -183,8 +183,9 @@ dcc32 -B StControlsDsgn.dpk
 > 或确保 `dcc32` 能通过 `$(BDS)\lib\win32\release` 找到 `designide.dcp`。
 > **图标不显示**：确认包目录的相对路径 `..\..\icons.res` 可访问，且资源名为
 > `TSTDATEEDIT` / `TSTWEEKEDIT` / `TSTTIMEEDIT` / `TINLINEEDIT` / `TSTTOAST`。
-> **从旧 StToastPack 升级**：请先卸载旧的 StToast 设计期包，不要同时安装两个包含同名
-> `StToastTypes` / `StToastCore` / `StToastManager` 单元的包，详见“常见问题”。
+> **从旧 StToastPack / 旧版 StControls 升级**：请先卸载旧包，不要同时安装两个包含同名单元
+> 的包。若曾安装过合并前的 Delphi 13 旧包（`StControlsDsgn_13.bpl` / `StControlsRun_13.bpl`），
+> 请先按“常见问题”中的步骤清理旧注册，再安装当前 `StControlsDsgn`。
 
 ---
 
@@ -629,6 +630,16 @@ brcc32 icons.rc
   （`StToastTypes.pas`、`StToastCore.pas`、`StToastManager.pas`）并做过增强；旧包与本包存在同名单元，
   同时安装会导致重复注册或路径冲突。请先卸载旧的 StToast 设计期包并移除旧
   `StToastPack_*.bpl` / `.dcp`，再安装 StControls。
+- **Delphi 13 安装设计期包报错 `Cannot load package 'StControlsDsgn'. It contains unit 'StControlsReg', which is also contained in package 'StControlsDsgn_13'`？**
+  机器上残留了合并前旧版 Delphi 13 包（`StControlsDsgn_13.bpl` / `StControlsRun_13.bpl`，默认位于
+  `C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl`，`.dcp` 在 `...\Dcp`）的注册，
+  IDE 启动时会自动加载旧包；它与当前 `StControlsDsgn.bpl` 含有同名单元（`StControlsReg`、`StTimeEdit`、
+  `InlineEdit`、`StToast*`），两者不能同时加载。解决：关闭 Delphi 13，然后在 `packages\Delphi13\`
+  下运行 `cleanup_old_registration.bat`（把旧 `.bpl` / `.dcp` 备份到 `%TEMP%` 并从注册表
+  `Known Packages` 移除旧注册；批处理内部调用同名的 `.ps1`，若执行策略受限请用批处理即可），
+  重新打开 Delphi 13 → Build → **Install** 当前 `StControlsDsgn.dpk`
+  即可（旧的 `_13` 包已被当前的 `StControlsDsgn` / `StControlsRun` 取代，不再需要）。也可以手动在
+  **Component → Install Packages** 中 Remove 旧条目后，删除上述目录里的旧 `_13` 文件。
 - **为什么星期控件的 `Value` 是数字字符串？** 便于 DFM 持久化与跨版本传递（`'0'`–`'7'` 为纯 ASCII）；
   界面显示请读取 `DisplayText` / `DayName`，代码中也可直接读写 `DayOfWeek: Integer`。
 - **为什么组件面板顺序不是“日期、星期、时间、编辑框、Toast”？** Delphi 7 会把组件面板各页的顺序

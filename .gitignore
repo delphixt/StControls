@@ -17,6 +17,9 @@
 *.tvsconfig
 *.log
 
+# IDE 为包工程自动生成的默认资源（例如 packages/Delphi13/*.res）
+packages/*/*.res
+
 # 历史 / 恢复目录
 __history/
 __recovery/
