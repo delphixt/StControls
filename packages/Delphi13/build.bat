@@ -16,23 +16,23 @@ if not defined DCC32 set "DCC32=dcc32"
 
 cd /d "%~dp0"
 
-if exist "StControlsRun.dcp" del /q "StControlsRun.dcp"
-if exist "StControlsDsgn.dcp" del /q "StControlsDsgn.dcp"
+if exist "StControlsRun_13.dcp" del /q "StControlsRun_13.dcp"
+if exist "StControlsDsgn_13.dcp" del /q "StControlsDsgn_13.dcp"
 
 echo ============================================
-echo  [1/2] Building runtime package StControlsRun.dpk ...
+echo  [1/2] Building runtime package StControlsRun_13.dpk ...
 echo ============================================
-"%DCC32%" -B StControlsRun.dpk
+"%DCC32%" -B StControlsRun_13.dpk
 if errorlevel 1 goto :fail
-echo      -^> StControlsRun.bpl OK
+echo      -^> StControlsRun_13.bpl OK
 
 echo.
 echo ============================================
-echo  [2/2] Building design package StControlsDsgn.dpk ...
+echo  [2/2] Building design package StControlsDsgn_13.dpk ...
 echo ============================================
-"%DCC32%" -B StControlsDsgn.dpk
+"%DCC32%" -B StControlsDsgn_13.dpk
 if errorlevel 1 goto :fail
-echo      -^> StControlsDsgn.bpl OK
+echo      -^> StControlsDsgn_13.bpl OK
 
 echo.
 echo  Build finished. See ..\..\README.md for installation steps.

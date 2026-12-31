@@ -74,7 +74,7 @@
 | **Delphi 7** | 15.0 | `packages/Delphi7/` | 2 个 `.dpk` + `build.bat` | 已用 D7 实际编译通过，自动化测试 482 项断言全部通过 |
 | **Delphi 2007** | 18.5 | `packages/Delphi2007/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（沿用原 Delphi 2007 工程）；本机未安装 D2007，未实际编译 |
 | **Delphi 10.3 Rio** | 33.0 | `packages/Delphi10.3/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` | 源码与包结构已适配（与 D13 共用同一 Unicode 分支）；本机未安装 10.3，未实际编译 |
-| **Delphi 13** | 37.0 | `packages/Delphi13/` | 2 个 `.dpk` + 2 个 `.dproj` + `build.bat` + 旧包清理脚本 | 已用 D13 实际编译通过，同一套自动化测试 482 项断言全部通过 |
+| **Delphi 13** | 37.0 | `packages/Delphi13/` | `StControlsRun_13.dpk` + `StControlsDsgn_13.dpk` + 2 个 `.dproj` + `build.bat` + 旧包清理脚本 | 已用 D13 实际编译通过，同一套自动化测试 482 项断言全部通过 |
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
@@ -123,7 +123,7 @@ StControls/
 │   ├── Delphi7/            # StControlsRun.dpk、StControlsDsgn.dpk、build.bat
 │   ├── Delphi2007/         # 上述文件 + StControlsRun.dproj、StControlsDsgn.dproj
 │   ├── Delphi10.3/         # 上述文件 + .dproj
-│   └── Delphi13/           # 上述文件 + .dproj + cleanup_old_registration.bat/.ps1
+│   └── Delphi13/           # StControlsRun_13.dpk、StControlsDsgn_13.dpk、.dproj、build.bat、cleanup_old_registration.bat/.ps1
 ├── README.md
 └── .gitignore
 ```
@@ -132,8 +132,16 @@ StControls/
 
 ## 编译与安装
 
-每个版本的包目录内都有运行时包 `StControlsRun`（包含三个输入控件、行内编辑与 Toast 三个单元）
-与设计期包 `StControlsDsgn`（只包含注册单元，`requires` 运行时包与 `designide`，编译产物带 `{$DESIGNONLY}`）。
+每个版本的包目录内都有运行时包（包含三个输入控件、行内编辑与 Toast 三个单元）
+与设计期包（只包含注册单元，`requires` 运行时包与 `designide`，编译产物带 `{$DESIGNONLY}`）。
+
+包名按版本区分：Delphi 7 / 2007 / 10.3 为 `StControlsRun` / `StControlsDsgn`，
+**Delphi 13 为 `StControlsRun_13` / `StControlsDsgn_13`**（文件名与包内 `package` 名、`requires` 名均带 `_13`）。
+
+> **为什么 Delphi 13 带 `_13` 后缀？** 如果同时装了 Delphi 7，其 `Projects\Bpl` 目录通常在系统 `PATH` 中排在
+> Delphi 13 的 `Bpl` 目录之前；若 D13 的运行时包也叫 `StControlsRun.bpl`，D13 设计期包加载依赖时
+> 会先命中 Delphi 7 编译的同名 BPL（导入 `rtl70.bpl` / `vcl70.bpl`），导致 IDE 访问违例
+> （`Access violation at address 400026E1 in module 'bds.exe'`）。带版本后缀后 BPL 文件名全局唯一，互不遮蔽。
 
 ### 方式一：命令行一键编译
 
@@ -142,8 +150,9 @@ cd packages\Delphi7
 build.bat
 ```
 
-- `build.bat` 会依次 `dcc32 -B StControlsRun.dpk`、`dcc32 -B StControlsDsgn.dpk`，
-  在**当前包目录**生成 `StControlsRun.bpl` / `StControlsDsgn.bpl`（以及 `.dcp`、`.dcu`）。
+- `build.bat` 会依次编译运行时包与设计期包，在**当前包目录**生成对应的 `.bpl`（以及 `.dcp`、`.dcu`）：
+  Delphi 7 / 2007 / 10.3 为 `StControlsRun.bpl` / `StControlsDsgn.bpl`，
+  Delphi 13 为 `StControlsRun_13.bpl` / `StControlsDsgn_13.bpl`。
 - 默认会依次在 `C:\Program Files (x86)\...` 与 `D:\Program Files (x86)\...` 下查找对应版本的
   `dcc32.exe`；如你的 Delphi 安装在其他位置，可先设置环境变量覆盖：
 
@@ -155,8 +164,9 @@ packages\Delphi13\build.bat
 也可手动执行：
 
 ```bat
-dcc32 -B StControlsRun.dpk
-dcc32 -B StControlsDsgn.dpk
+:: Delphi 13（Delphi 7 / 2007 / 10.3 去掉 _13 后缀）
+dcc32 -B StControlsRun_13.dpk
+dcc32 -B StControlsDsgn_13.dpk
 ```
 
 ### 方式二：在 IDE 中编译并安装
@@ -172,20 +182,30 @@ dcc32 -B StControlsDsgn.dpk
 5. 组件面板出现 **StControls** 页签：`StDateEdit`、`StWeekEdit`、`StTimeEdit`、`InlineEdit`、`Toast`
    （若之前装过旧版且顺序不对，见“常见问题”中清理注册表 `Palette\StControls` 缓存的说明）。
 
-**Delphi 2007 / Delphi 10.3 Rio / Delphi 13**
+**Delphi 2007 / Delphi 10.3 Rio**
 
 1. 打开对应目录下的 `StControlsRun.dproj`（或 `.dpk`）→ **Build**；
 2. 打开同目录的 `StControlsDsgn.dproj`（或 `.dpk`）→ **Build**，然后右键设计期包 →
    **Install**（或 **Component → Install Packages → Add** 选择 `StControlsDsgn.bpl`）；
 3. 组件面板出现 **StControls** 页签，五个组件按“日期、星期、时间、编辑框、Toast”排列。
 
+**Delphi 13**
+
+1. 打开 `packages\Delphi13\StControlsRun_13.dproj`（或 `.dpk`）→ **Build**（生成 `StControlsRun_13.bpl`，
+   IDE 默认输出到 `C:/Users/Public/Documents/Embarcadero/Studio/37.0/Bpl`）；
+2. 打开同目录的 `StControlsDsgn_13.dproj`（或 `.dpk`）→ **Build**，然后右键设计期包 →
+   **Install**（或 **Component → Install Packages → Add** 选择 `StControlsDsgn_13.bpl`）；
+3. 组件面板出现 **StControls** 页签，五个组件按“日期、星期、时间、编辑框、Toast”排列。
+
 > **找不到 designide**：设计期包需要 `designide`（IDE 自带）。请在 IDE 中编译，
 > 或确保 `dcc32` 能通过 `$(BDS)\lib\win32\release` 找到 `designide.dcp`。
 > **图标不显示**：确认包目录的相对路径 `..\..\icons.res` 可访问，且资源名为
 > `TSTDATEEDIT` / `TSTWEEKEDIT` / `TSTTIMEEDIT` / `TINLINEEDIT` / `TSTTOAST`。
-> **从旧 StToastPack / 旧版 StControls 升级**：请先卸载旧包，不要同时安装两个包含同名单元
-> 的包。若曾安装过合并前的 Delphi 13 旧包（`StControlsDsgn_13.bpl` / `StControlsRun_13.bpl`），
-> 请先按“常见问题”中的步骤清理旧注册，再安装当前 `StControlsDsgn`。
+> **从旧 StToastPack / 旧版 StControls 升级**：不要同时安装两个包含同名单元的包。Delphi 13 当前的
+> `StControlsDsgn_13.bpl` / `StControlsRun_13.bpl` 与旧版 `_13` 包同名，直接覆盖 `...\37.0\Bpl` 下的
+> 同名文件即可替换旧包；若之前装过**不带后缀**的 `StControlsDsgn.bpl` / `StControlsRun.bpl`、或 IDE 曾把包
+> 记入 `Disabled Packages`，请先关闭 Delphi 13 并运行 `packages\Delphi13\cleanup_old_registration.bat`
+> 清理旧注册与旧文件，再按上面的步骤安装。
 
 ---
 
@@ -503,8 +523,9 @@ if StToast1.IsActive(Id) then
   - `OnToastShow(Sender: TObject; AToastId: Integer)`：卡片成功显示后触发；
   - `OnToastClick(Sender: TObject; AToastId: Integer; AButton: TMouseButton)`：未启用 `ClickToClose` 的卡片被左键（`mbLeft`）或右键（`mbRight`）点击时触发；
   - `OnToastClose(Sender: TObject; AToastId: Integer)`：卡片退出活动列表时触发（超时、点击关闭、关闭按钮、`Close` / `CloseAll`、被 `MaxCount` 淘汰）。
-- **全局单例与快捷函数**（`StToastManager` 单元）：`StToast`（初始化时自动创建、结束时释放）与 `ToastManager` 返回同一实例；
-  全局过程 `ToastShow`、`ToastInfo`、`ToastSuccess`、`ToastWarning`、`ToastError`、`ToastPersistent`、`ToastClose`、`ToastClear`，
+- **全局单例与快捷函数**（`StToastManager` 单元）：`StToast` 与 `ToastManager` 返回同一实例（`ToastManager` 在首次调用时懒创建，
+  单元结束时释放；不在 `initialization` 中预先创建，否则设计期包在 IDE 中加载时会在 IDE 进程内创建 VCL 对象而崩溃）；
+  需要访问单例属性时请通过 `ToastManager`（或先调用任一 `Toast*` 函数），全局过程 `ToastShow`、`ToastInfo`、`ToastSuccess`、`ToastWarning`、`ToastError`、`ToastPersistent`、`ToastClose`、`ToastClear`，
   以及返回 ID 的 `ToastShowTitle`、`ToastInfoTitle`、`ToastSuccessTitle`、`ToastWarningTitle`、`ToastErrorTitle`。
   全局函数的时长参数默认 `STTOAST_DEFAULT_DURATION`（2400 ms），传 `0` 即持久显示。
 - **相对早期 StToastPack 的改进**：
@@ -600,8 +621,9 @@ StWeekEdit1.ShowClear := False;
   - Toast 定时器 ID 类型按版本区分（`UINT_PTR` / `UINT`）；
   - 时间控件预设值使用 `SetLength` + 逐项赋值，不使用 D7 不支持的动态数组字面量；`TInlineEdit.Alignment` 在 D7 用 `GetWindowLong` / `SetWindowLong` 设置编辑框样式。
 - **包目录分离**：`packages/Delphi7`、`packages/Delphi2007`、`packages/Delphi10.3`、`packages/Delphi13`
-  各自拥有同名 `StControlsRun` / `StControlsDsgn` 包工程与 `build.bat`，通过 `..\..\*.pas`
-  引用根目录源码；编译产物留在各自目录，互不干扰，也不会污染源码目录。
+  各自拥有独立的包工程与 `build.bat`，通过 `..\..\*.pas` 引用根目录源码；编译产物留在各自目录，互不干扰。
+  其中 Delphi 13 的包名为 `StControlsRun_13` / `StControlsDsgn_13`（带版本后缀，避免与 Delphi 7 等版本的
+  同名 BPL 在 PATH 中相互遮蔽），其余版本沿用 `StControlsRun` / `StControlsDsgn`。
 
 ---
 
@@ -625,21 +647,28 @@ brcc32 icons.rc
 - **能否把 A 版本编译的 `.bpl` 拷到 B 版本使用？** 不能。Delphi 各版本的包格式不兼容，请用对应
   `packages/<版本>/` 重新编译。
 - **运行时包链接还是静态链接？** 安装设计期包后，把控件拖到窗体时 IDE 会提示加入
-  `StControlsRun` 运行时包；发布程序时随附 `StControlsRun.bpl` 或改为静态链接均可。
+  运行时包（Delphi 13 为 `StControlsRun_13`，其余版本为 `StControlsRun`）；发布程序时随附对应 `.bpl`
+  或改为静态链接均可。
 - **还能同时安装原来的 StToastPack 吗？** 不能。StToastPack 的功能已全部合并进 StControls
   （`StToastTypes.pas`、`StToastCore.pas`、`StToastManager.pas`）并做过增强；旧包与本包存在同名单元，
   同时安装会导致重复注册或路径冲突。请先卸载旧的 StToast 设计期包并移除旧
   `StToastPack_*.bpl` / `.dcp`，再安装 StControls。
-- **Delphi 13 安装设计期包报错 `Cannot load package 'StControlsDsgn'. It contains unit 'StControlsReg', which is also contained in package 'StControlsDsgn_13'`？**
-  机器上残留了合并前旧版 Delphi 13 包（`StControlsDsgn_13.bpl` / `StControlsRun_13.bpl`，默认位于
-  `C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl`，`.dcp` 在 `...\Dcp`）的注册，
-  IDE 启动时会自动加载旧包；它与当前 `StControlsDsgn.bpl` 含有同名单元（`StControlsReg`、`StTimeEdit`、
-  `InlineEdit`、`StToast*`），两者不能同时加载。解决：关闭 Delphi 13，然后在 `packages\Delphi13\`
-  下运行 `cleanup_old_registration.bat`（把旧 `.bpl` / `.dcp` 备份到 `%TEMP%` 并从注册表
-  `Known Packages` 移除旧注册；批处理内部调用同名的 `.ps1`，若执行策略受限请用批处理即可），
-  重新打开 Delphi 13 → Build → **Install** 当前 `StControlsDsgn.dpk`
-  即可（旧的 `_13` 包已被当前的 `StControlsDsgn` / `StControlsRun` 取代，不再需要）。也可以手动在
-  **Component → Install Packages** 中 Remove 旧条目后，删除上述目录里的旧 `_13` 文件。
+- **Delphi 13 安装设计期包报错 `Cannot load package 'StControlsDsgn_13'. It contains unit 'StControlsReg', which is also contained in package '...'`？**
+  同一台机器上注册了两个都包含 `StControlsReg` 等单元的 Delphi 13 包：例如合并前的旧 `StControlsDsgn_13.bpl`
+  与当前包，或者旧的不带后缀的 `StControlsDsgn.bpl` 与新包同时存在。关闭 Delphi 13，运行
+  `packages\Delphi13\cleanup_old_registration.bat`（清理不带后缀的旧包注册/文件与 `Disabled Packages` 残留），
+  再把当前的 `StControlsRun_13.bpl`、`StControlsDsgn_13.bpl` 覆盖到
+  `C:/Users/Public/Documents/Embarcadero/Studio/37.0/Bpl`（旧 `_13` 包同名，覆盖即替换），
+  重新打开 IDE 即可；当前包名统一带 `_13` 后缀，不再与 Delphi 7 等版本的 `StControlsDsgn.bpl` / `StControlsRun.bpl` 冲突。
+- **安装或启动 Delphi 13 报 `Access violation at address 400026E1 in module 'bds.exe' ... Read of address 00000010`（`Can't load package ...`）？**
+  可能由两个原因引起，当前版本均已修复：
+  1. 早期 `StToastManager.pas` 在 `initialization` 中执行 `StToast := TStToast.Create(nil)`（内部创建 `TFont`），
+     设计期包在 IDE 内加载时会在 IDE 进程里创建 VCL 对象导致访问违例；现已改为由 `ToastManager` 懒创建；
+  2. 早期 D13 包不带版本后缀，运行时包 `StControlsRun.bpl` 与 Delphi 7 装在 `Projects\Bpl` 下的同名 BPL 冲突，
+     D13 设计期包按名称加载依赖时被 PATH 中靠前的 D7 版 BPL 遮蔽；现 D13 包统一为 `StControlsRun_13` / `StControlsDsgn_13`。
+  另：加载失败后 IDE 会把该包写入 `HKCU\Software\Embarcadero\BDS\37.0\Disabled Packages`，导致之后启动直接跳过。
+  处理：更新到最新源码重新编译安装；如仍装过旧的不带后缀包，先运行 `packages\Delphi13\cleanup_old_registration.bat`
+  （会移除不带后缀的旧注册与 `Disabled Packages` 残留，并把旧文件备份到 `%TEMP%`）。
 - **为什么星期控件的 `Value` 是数字字符串？** 便于 DFM 持久化与跨版本传递（`'0'`–`'7'` 为纯 ASCII）；
   界面显示请读取 `DisplayText` / `DayName`，代码中也可直接读写 `DayOfWeek: Integer`。
 - **为什么组件面板顺序不是“日期、星期、时间、编辑框、Toast”？** Delphi 7 会把组件面板各页的顺序

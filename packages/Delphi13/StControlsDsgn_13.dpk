@@ -1,4 +1,4 @@
-package StControlsDsgn;
+package StControlsDsgn_13;
 
 {$R '..\..\icons.res'}
 {$ALIGN 8}
@@ -32,7 +32,7 @@ requires
   rtl,
   vcl,
   designide,
-  StControlsRun;
+  StControlsRun_13;
 
 contains
   StControlsReg in '..\..\StControlsReg.pas';

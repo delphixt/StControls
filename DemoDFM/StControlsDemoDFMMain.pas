@@ -2382,13 +2382,13 @@ begin
     { ---- Global StToast / Toast* functions ---- }
     260:
       begin
-        StToast.Position := tpBottomRight;
-        StToast.Duration := 3000;
-        StToast.Kind := tkInfo;
-        StToast.ShowIcon := True;
-        StToast.ShowProgress := True;
-        StToast.ShowCloseButton := True;
-        StToast.PauseOnHover := True;
+        ToastManager.Position := tpBottomRight;
+        ToastManager.Duration := 3000;
+        ToastManager.Kind := tkInfo;
+        ToastManager.ShowIcon := True;
+        ToastManager.ShowProgress := True;
+        ToastManager.ShowCloseButton := True;
+        ToastManager.PauseOnHover := True;
         LogEvent('Global StToast configured (TopRight not needed: BottomRight, ' +
           '3000ms, Info, icons) ToastManager = StToast -> ' +
           BoolText(ToastManager = StToast));
@@ -2463,7 +2463,7 @@ begin
     273:
       begin
         ToastClear;
-        LogEvent(Format('ToastClear -> global Count=%d', [StToast.Count]));
+        LogEvent(Format('ToastClear -> global Count=%d', [ToastManager.Count]));
       end;
   end;
 
@@ -2850,7 +2850,7 @@ begin
       IntToStr(R.Right) + ',' + IntToStr(R.Bottom) + ')' + #13#10 +
     'AltCount    : ' + IntToStr(ToastAlt.Count) + #13#10 +
     'GlobalID    : ' + IntToStr(FLastGlobalToastId) + #13#10 +
-    'GlobalActive: ' + BoolText(StToast.IsActive(FLastGlobalToastId)) + #13#10 +
+    'GlobalActive: ' + BoolText(ToastManager.IsActive(FLastGlobalToastId)) + #13#10 +
     'StToast=ToastManager: ' + BoolText(ToastManager = StToast) + #13#10 +
     'Paused      : ' + BoolText(ToastMain.Paused) + #13#10 +
     'Duration    : ' + IntToStr(ToastMain.Duration) + ' ms' + #13#10 +
@@ -3465,11 +3465,11 @@ begin
       Note('--- Global StToast helpers ---');
       Check(ToastManager = StToast, 'ToastManager = StToast');
       ToastShow(SMsgGlobalShow, tkInfo, 2500);
-      Check(StToast.Count >= 1, 'ToastShow shows toast');
+      Check(ToastManager.Count >= 1, 'ToastShow shows toast');
       Id := ToastShowTitle(SMsgGlobalTitle, SMsgGlobalBody, tkSuccess, 3000);
       FLastGlobalToastId := Id;
       Check(Id > 0, 'ToastShowTitle returns ID');
-      Check(StToast.IsActive(Id), 'ToastShowTitle toast active');
+      Check(ToastManager.IsActive(Id), 'ToastShowTitle toast active');
       ToastInfo(SMsgGlobalInfo, 2500);
       ToastSuccess(SMsgGlobalSuccess, 2500);
       ToastWarning(SMsgGlobalWarning, 2500);
@@ -3483,11 +3483,11 @@ begin
       Id2 := ToastErrorTitle(SMsgGlobalErrorTitle, SMsgGlobalBodyShort, 3000);
       Check(Id2 > 0, 'ToastErrorTitle returns ID');
       ToastPersistent(SMsgGlobalPersistent, tkWarning);
-      Check(StToast.Count > 0, 'Global toasts active');
+      Check(ToastManager.Count > 0, 'Global toasts active');
       ToastClose(Id);
-      Check(not StToast.IsActive(Id), 'ToastClose removes global toast');
+      Check(not ToastManager.IsActive(Id), 'ToastClose removes global toast');
       ToastClear;
-      CheckInt(StToast.Count, 0, 'ToastClear -> Count 0');
+      CheckInt(ToastManager.Count, 0, 'ToastClear -> Count 0');
     except
       on E: Exception do
       begin

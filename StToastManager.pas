@@ -878,7 +878,11 @@ begin
 end;
 
 initialization
-  StToast := TStToast.Create(nil);
+  { Do not create the singleton here. When this unit is inside the runtime
+    package and the IDE loads it at design time, unit initialization runs
+    inside the IDE process; creating a VCL object (TFont inside TStToast)
+    there crashes the IDE with an access violation. ToastManager creates the
+    instance lazily on first use instead. }
 
 finalization
   FreeAndNil(StToast);
