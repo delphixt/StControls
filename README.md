@@ -35,7 +35,7 @@
 | **开箱即用的 Toast 通知** | `TStToast` 非可视组件：五种级别、粗体标题、`\|` 换行、九种定位、六种动画、自动堆叠、`MaxCount` 淘汰、重复合并、倒计时进度条、关闭按钮、全部暂停 / 悬停暂停，另有全局单例与 `Toast*` 快捷函数。 |
 | **一套源码，四个版本** | 同一份 Pascal 源码通过 `{$IF RTLVersion ...}` 条件编译兼容四个 Delphi 版本；每个版本一份独立包目录（`.dpk` / `.dproj` / `build.bat`），不复制业务代码。 |
 | **纯 VCL，零依赖** | 不依赖任何第三方库；控件全部自绘（`TCustomControl`），`TInlineEdit` 仅内嵌标准 `TEdit`；设计期包自带五个 24×24 图标。 |
-| **对测试友好** | 每个控件与 Toast 管理器都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`）；[`Demo/`](Demo/README.md) 内置 186 项、[`DemoDFM/`](DemoDFM/README.md) 内置 201 项 `--selftest` 自检断言。 |
+| **对测试友好** | 每个控件与 Toast 管理器都提供公开的 `Test*` 辅助方法（模拟按键、点击、预设值、绘制到 `TCanvas`）；[`Demo/`](Demo/README.md) 内置 210 项、[`DemoDFM/`](DemoDFM/README.md) 内置 219 项 `--selftest` 自检断言。 |
 
 ---
 
@@ -48,14 +48,14 @@
 | 1 | 日期输入 | `TStDateEdit` | `StDateEdit.pas` | 掩码 `0000-00-00`；年 / 月 / 日三段联动，右键分段菜单 |
 | 2 | 星期输入 | `TStWeekEdit` | `StWeekEdit.pas` | 掩码 `星期○`；右键菜单列出 **星期一–星期日**，支持数字 1–7、↑/↓ 循环 |
 | 3 | 时间输入 | `TStTimeEdit` | `StTimeEdit.pas` | 掩码 `00:00:00,000`；时 / 分 / 秒 / 毫秒四段，右键预设值菜单 |
-| 4 | 行内编辑 | `TInlineEdit` | `InlineEdit_vcl.pas` | 标签态显示文本，单击进入编辑态，Enter / 失焦提交，Esc 取消 |
+| 4 | 行内编辑 | `TInlineEdit` | `InlineEdit_vcl.pas` | 标签态显示文本，单击进入编辑态，Enter / 失焦提交，Esc 取消；内置可配置右键菜单（插入日期 / 时间 / 常用目录、清空、复制等） |
 | 5 | Toast 通知 | `TStToast` | `StToastManager.pas` | 非可视通知管理器；弹出自动淡出 / 可点击关闭的 Toast 卡片，支持标题、进度条、关闭按钮 |
 
 公共单元：
 
 | 文件 | 说明 |
 |---|---|
-| `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII；含 Toast 默认关闭提示 `StToastCloseHint` |
+| `StConsts.pas` | 界面中文字符串集中定义（Unicode 版用码点字面量，Ansi 版用 GBK 字节字面量），保证源码为纯 ASCII；含 Toast 默认关闭提示 `StToastCloseHint`、`TInlineEdit` 内置右键菜单与常用目录标题 `StMenu*` / `StDir*` |
 | `StMenuItems.pas` | `TStIntMenuItems` / `TStIntMenuItem`：右键菜单自定义整数预设集合（仅依赖 `Classes`，D7–D13 同源） |
 | `StToastTypes.pas` | Toast 公共类型、枚举与常量（`TStToastKind`、`TStToastPosition`、`TStToastAnimation`、`TStToastStyle`、`TStToastData` 等），不依赖 VCL 控件 |
 | `StToastCore.pas` | 内部无边框自绘 Toast 窗体 `TStToastForm`（`SetTimer` 驱动动画与倒计时），一般无需直接引用 |
@@ -78,7 +78,7 @@
 
 > 不同 Delphi 版本编译出的 `.bpl` / `.dcp` **不能混用**；请使用对应版本目录下的包工程编译。
 > 源码集中在仓库根目录，`packages/` 下的 `.dpk` 通过 `..\..\*.pas` 引用同一份源码。
-> 完整示例工程 `Demo/` 与 `DemoDFM/` 在 D7 与 D13 下同样实际编译通过，`--selftest` 的 186 / 201 项断言全部通过（D2007 / D10.3 未实测）。
+> 完整示例工程 `Demo/` 与 `DemoDFM/` 在 D7 与 D13 下同样实际编译通过，`--selftest` 的 210 / 219 项断言全部通过（D2007 / D10.3 未实测）。
 
 ---
 
@@ -106,7 +106,7 @@ StControls/
 │   └── demo_dfm.png        # 设计期 DFM 示例 Demo 界面
 ├── Demo/                   # 完整示例工程（纯代码构建窗体，5 个组件全部属性 / 方法 / 事件）
 │   ├── StControlsDemo.dpr  # 工程入口（支持 --selftest 自检）
-│   ├── StControlsDemoMain.pas   # 主窗体、5 个页签与 186 项自检
+│   ├── StControlsDemoMain.pas   # 主窗体、5 个页签与 210 项自检
 │   ├── StControlsDemoText.pas   # ASCII 字符串表（Unicode 码点 / GBK 字节）
 │   ├── StControlsDemo.manifest / .rc / .res  # 应用清单资源（comctl32 v6）
 │   ├── build.bat           # 一键编译并自动运行自检
@@ -114,7 +114,7 @@ StControls/
 ├── DemoDFM/                # 完整示例工程（DFM 设计期声明、运行期零创建、属性在代码中赋值）
 │   ├── StControlsDemoDFM.dpr    # 工程入口（支持 --selftest 自检）
 │   ├── StControlsDemoDFMMain.dfm    # 设计期窗体：全部控件与组件（纯 ASCII）
-│   ├── StControlsDemoDFMMain.pas    # 主窗体逻辑、属性赋值、Tag 事件分发与 201 项自检
+│   ├── StControlsDemoDFMMain.pas    # 主窗体逻辑、属性赋值、Tag 事件分发与 219 项自检
 │   ├── StControlsDemoDFMText.pas    # ASCII 字符串表（Unicode 码点 / GBK 字节）
 │   ├── StControlsDemoDFM.manifest / .rc / .res  # 应用清单资源（comctl32 v6）
 │   ├── build.bat           # 一键编译并自动运行自检
@@ -219,7 +219,7 @@ dcc32 -B StControlsDsgn_13.dpk
 | 属性赋值位置 | 构造时与事件中 | `FormCreate`（`ApplyLocalization` / `ApplyStyles` / `SetInitialValues`）与事件中 |
 | 适合学习 | 运行期动态建界面、组件未安装时的用法 | 安装组件包后在 IDE 中拖放控件、再写代码的常规工程用法 |
 | 事件绑定 | 创建控件后逐控件绑定 | 按 DFM 中的 `Tag` 统一分发（181 个唯一 Tag） |
-| 自检断言 | `RESULT: True  checks=186 failures=0` | `RESULT: True  checks=201 failures=0`（多 10 项 DFM 归属 + 5 项 `ToastAlt` 第二实例） |
+| 自检断言 | `RESULT: True  checks=210 failures=0` | `RESULT: True  checks=219 failures=0`（多 10 项 DFM 归属 + 5 项 `ToastAlt` 第二实例） |
 | 实测版本 | Delphi 7 与 Delphi 13 均通过 | Delphi 7 与 Delphi 13 均通过 |
 
 ### Demo（纯代码构建窗体）
@@ -236,9 +236,9 @@ dcc32 -B StControlsDsgn_13.dpk
 - **右侧操作区**：属性复选框 / 下拉框 / 数值框、右键菜单集合属性 `…MenuItems`、方法按钮、
   `Test*` 辅助方法按钮分组排列，操作即时生效；
 - **底部事件日志**：记录每次按钮调用，`OnChange`、`OnSegmentMenuPopup`、`OnCommit`、
-  `OnLabelContext`、`OnToastShow / OnToastClick / OnToastClose` 与通用事件；
+  `OnMenuItemClick`、`OnToastShow / OnToastClick / OnToastClose` 与通用事件；
 - **命令行自检**：`StControlsDemo.exe --selftest selftest.log` 输出
-  `RESULT: True  checks=186 failures=0`，在 Delphi 7 与 Delphi 13 下均实测通过。
+  `RESULT: True  checks=210 failures=0`，在 Delphi 7 与 Delphi 13 下均实测通过。
 
 编译运行：
 
@@ -256,11 +256,11 @@ StControlsDemo.exe
 [`DemoDFM/`](DemoDFM/README.md) 是一套与 `Demo/` 界面、页签、按钮完全对应的示例工程，
 但构建方式改为**设计期 DFM**：
 
-- `StControlsDemoDFMMain.dfm` 声明了窗体上的全部 **309 个对象**：五个组件的 10 个实例
+- `StControlsDemoDFMMain.dfm` 声明了窗体上的全部 **317 个对象**：五个组件的 10 个实例
   （`StDateMain` / `StDateSecond`、`StWeekMain` / `StWeekSecond`、`StTimeMain` / `StTimeSecond`、
-  `InlineEditDemo` / `InlineSecond`、`ToastMain` / `ToastAlt`）、140 个按钮、84 个标签、
-  20 个复选框、17 个编辑框、7 个滚动区、4 个下拉框、12 个面板、8 个页签、2 个 `TPageControl`、
-  1 个日志 `TMemo`、右键菜单 `PopupInline` 与 250 ms 定时器 `UiTimer`；
+  `InlineEditDemo` / `InlineSecond`、`ToastMain` / `ToastAlt`）、149 个按钮、85 个标签、
+  21 个复选框、17 个编辑框、7 个滚动区、4 个下拉框、12 个面板、8 个页签、2 个 `TPageControl`、
+  1 个日志 `TMemo` 与 250 ms 定时器 `UiTimer`；
 - 运行期**不创建任何组件**（代码中只有 `TestPaintTo` 用的临时 `TBitmap` 与自检报告 `TStringList`），
   所有属性都在 `FormCreate`（本地化、样式、初始值、事件绑定、状态同步）与各事件处理器中赋值或修改；
 - 按钮、复选框、下拉框、整数编辑框通过 DFM 中的唯一 `Tag` 映射到统一的事件处理器；
@@ -283,7 +283,7 @@ build.bat
 StControlsDemoDFM.exe
 ```
 
-自检：`StControlsDemoDFM.exe --selftest selftest.log` → `RESULT: True  checks=201 failures=0`
+自检：`StControlsDemoDFM.exe --selftest selftest.log` → `RESULT: True  checks=219 failures=0`
 （Delphi 7 与 Delphi 13 均实测通过）。
 
 ---
@@ -388,9 +388,42 @@ StControlsDemoDFM.exe
   `InlineEdit1`；在对象观察器里重命名组件时 `Text` 同步变化），直到显式给 `Text` 赋一个
   与 `Name` 不同的值为止；之后再改 `Name` 不会覆盖自定义文本，把 `Text` 设回 `Name` 又恢复跟随。
 - **`ReadOnly`**（默认 `False`）：为 `True` 时单击/`BeginEdit` 均不进入编辑态，不能修改文本；
-  编辑中被设为只读会按“失焦提交”处理当前文本并退出编辑态；`OnLabelContext` 仍由宿主控制。
-- 标签态右键不弹系统菜单，而是触发 `OnLabelContext(Sender, X, Y)` 由宿主决定菜单；
-  编辑态右键是内嵌 `TEdit` 的标准编辑菜单（剪切/复制/粘贴/全选等命令，不是数值预设列表）。
+  编辑中被设为只读会按“失焦提交”处理当前文本并退出编辑态。
+- **内置右键菜单**（标签态与编辑态均可用，免去宿主自建 `TPopupMenu`）：
+  控件自带一个可完全配置的菜单（`Menu` 属性），默认预设 **13 项**：
+
+  | # | 命令（`Command`） | 默认文字 | 说明 |
+  |---|---|---|---|
+  | 0 | `mcUndo` | 撤销 | 仅编辑态且可撤销时可用 |
+  | 1 | `mcCut` | 剪切 | 编辑态有选区且非只读 |
+  | 2 | `mcCopy` | 复制 | 编辑态复制选区；标签态复制整段文本 |
+  | 3 | `mcPaste` | 粘贴 | 剪贴板有文本且非只读；标签态会进入编辑态并追加 |
+  | 4 | `mcDelete` | 删除 | 清除编辑态选区 |
+  | 5 | `mcSelectAll` | 全选 | 标签态进入编辑态并全选 |
+  | 6 | `mcSeparator` | （分隔线） | |
+  | 7 | `mcInsertDate` | 插入日期 | 按 `InsertDateFormat`（默认 `yyyy-mm-dd`）在光标处插入 |
+  | 8 | `mcInsertTime` | 插入时间 | 按 `InsertTimeFormat`（默认 `hh:nn:ss`）在光标处插入 |
+  | 9 | `mcInsertDateTime` | 插入日期时间 | 日期 + 空格 + 时间 |
+  | 10 | `mcInsertDirectories` | 常用目录 ▸ | 子菜单，点击某项把该目录路径插入文本 |
+  | 11 | `mcSeparator` | （分隔线） | |
+  | 12 | `mcClear` | 清空 | 编辑态清空编辑框；标签态提交空文本 |
+
+  - 常用目录子菜单默认包含：**用户目录、桌面、文档、下载、程序目录、当前目录、临时目录、Windows 目录**，
+    每项显示 `标题`，点击后把 `路径` 插入（标签态会先进入编辑态再追加到末尾）。
+  - 菜单项随状态自动启用/禁用：未进入编辑态时撤销/剪切/删除不可用；`ReadOnly = True` 时编辑类命令禁用；
+    剪贴板没有文本时粘贴不可用；`Clear` 在文本已为空时不可用。
+  - 右键优先级：标签态下若指定了旧的 `OnLabelContext` 事件则由事件接管（兼容旧代码）；
+    否则使用赋值的 `PopupMenu`；再否则弹出内置菜单。`ShowContextMenu := False` 可整体关闭内置菜单。
+  - 编辑态下内嵌 `TEdit` 使用同一个内置菜单（`PopupMenu` 赋值时改用外部菜单）。
+- **在对象观察器中配置菜单**：
+  - `MenuItems` 是 `TInlineEditMenuItem` 集合，每个条目拥有 `Command`、`Caption`（留空使用内置本地化文字）、
+    `InsertText`（`mcCustom` 时插入的文本，也可作为自定义命令的占位）、`Visible`、`Enabled`；可增删、调整顺序，
+    与默认预设完全一致时不会写入 DFM。
+  - `DirectoryItems`（`TStrings`）自定义“常用目录”子菜单，每行 `标题=路径`（或只写 `路径` 则标题与路径相同），
+    默认按当前用户环境自动生成上述 8 项。
+  - `InsertDateFormat` / `InsertTimeFormat` 自定义插入格式（留空恢复默认 `yyyy-mm-dd` / `hh:nn:ss`）。
+  - `OnMenuItemClick(Sender, Index, var Handled)`：任意菜单项点击时触发，`Index` 为该命令在 `MenuItems`
+    中的下标；置 `Handled := True` 可完全接管（例如把内置“清空”改为自定义行为）。
 - 公开成员：
 
 | 成员 | 说明 |
@@ -400,10 +433,27 @@ StControlsDemoDFM.exe
 | `property Alignment: TAlignment` | 文本对齐，默认 `taLeftJustify`；同时作用于标签态自绘文本与内嵌 `TEdit`（D7 通过 Win32 `ES_LEFT/ES_CENTER/ES_RIGHT` 样式实现） |
 | `property OnChange: TNotifyEvent` | `Text` 实际发生变化时触发（`Text` 赋值、`Name` 跟随更新、提交新文本）；`SetText` 值未变时不触发 |
 | `property OnCommit` | `procedure(Sender: TObject; NewText: string)`，每次提交（包括未改动文本的提交）时触发 |
-| `property OnLabelContext` | `procedure(Sender: TObject; X, Y: Integer)`，标签态右键时触发 |
+| `property OnLabelContext` | `procedure(Sender: TObject; X, Y: Integer)`，标签态右键时触发（兼容旧用法，优先级高于内置菜单） |
+| `property OnMenuItemClick` | `procedure(Sender: TObject; Index: Integer; var Handled: Boolean)`，内置菜单项点击时触发 |
 | `property EditColor / EditBorderColor` | 内嵌编辑框配色，默认 `clWindow` / `clHighlight` |
+| `property ShowContextMenu: Boolean` | 是否启用内置右键菜单，默认 `True` |
+| `property MenuItems: TInlineEditMenuItems` | 右键菜单项集合（默认 13 项，见上表） |
+| `property DirectoryItems: TStrings` | “常用目录”子菜单条目（`标题=路径`），默认自动生成 8 项 |
+| `property InsertDateFormat` / `InsertTimeFormat` | 插入日期/时间格式，默认 `yyyy-mm-dd` / `hh:nn:ss` |
 | `property Editing: Boolean` | 是否处于编辑态 |
+| `property EditingText: string` | 编辑态下返回编辑框文本，否则返回 `Text` |
+| `property IsEmpty: Boolean` | `Text = ''` |
+| `property Menu: TPopupMenu` | 内置菜单实例（首次弹出时创建） |
 | `procedure BeginEdit` / `CancelEdit` / `CommitText(S)` | 进入编辑 / 取消并还原 / 直接提交文本 |
+| `procedure Clear` | 清空文本（编辑态清空编辑框；标签态提交空文本） |
+| `procedure SelectAll` | 进入编辑态（如需要）并全选 |
+| `procedure InsertText(const S: string)` | 在光标处插入 `S`（标签态先进入编辑态并追加到末尾） |
+| `procedure InsertDate` / `InsertTime` / `InsertDateTime` | 按当前格式插入日期 / 时间 / 日期时间 |
+| `procedure CopyToClipboard` | 编辑态复制选区（无选区时不动作）；标签态复制整段文本 |
+| `procedure ResetMenuItems` / `ResetDirectoryItems` | 分别恢复默认菜单项 / 默认常用目录 |
+| `procedure BuildContextMenu(AMenu: TPopupMenu)` | 按当前 `MenuItems` 生成菜单到任意 `TPopupMenu`（不弹出） |
+| `procedure PopupContextMenu` / `PopupContextMenu(X, Y)` | 在控件右下角 / 指定客户区坐标弹出右键菜单 |
+| `procedure ExecuteMenuItem(Index: Integer)` | 直接执行第 `Index` 个菜单项对应的命令 |
 
 ### 5. `TStToast` — Toast 通知组件（`StToastManager.pas`）
 
@@ -602,9 +652,9 @@ StWeekEdit1.ShowClear := False;
 
 - **设计期操作**：在对象观察器中展开 `YearMenuItems` 等属性，点击 **Add** 新增一项，把 `Value`
   改成所需整数即可；删除项或清空集合后恢复内置列表。
-- **`TInlineEdit` 不适用**：标签态右键由 `OnLabelContext` 交给宿主创建菜单，编辑态右键是内嵌
-  `TEdit` 的 Windows 标准编辑命令（撤销/剪切/复制/粘贴/全选等），不是数值预设列表，因此没有
-  对应的整数集合属性。
+- **`TInlineEdit` 的右键菜单**：通过 `MenuItems` 集合属性配置（默认已内置撤销/剪切/复制/粘贴/删除/全选、
+  分隔线、插入日期/时间/日期时间、常用目录子菜单、清空），常用目录列表用 `DirectoryItems` 配置；
+  仍可用 `OnMenuItemClick` 接管菜单项行为，或赋 `PopupMenu` / `OnLabelContext` 完全替换内置菜单。
 
 ---
 
@@ -679,9 +729,9 @@ brcc32 icons.rc
   再启动 IDE 即按注册顺序显示。全新安装无需处理。
 - **有完整的使用示例吗？** 有，两套任选。[`Demo/`](Demo/README.md) 是纯代码构建窗体的完整示例工程，
   按“日期 / 星期 / 时间 / 行内编辑 / Toast”五个页签演示全部属性、方法、事件与全局函数，
-  并内置 `--selftest` 自检（186 项断言，D7 与 D13 均全部通过）；[`DemoDFM/`](DemoDFM/README.md)
+  并内置 `--selftest` 自检（210 项断言，D7 与 D13 均全部通过）；[`DemoDFM/`](DemoDFM/README.md)
   界面与覆盖范围相同，但全部控件与组件在 `.dfm` 中设计期声明、运行期不创建组件、属性均在代码中赋值或修改
-  （201 项自检断言，D7 与 D13 均全部通过）。
+  （219 项自检断言，D7 与 D13 均全部通过）。
 - **自动测试**：仓库发布前使用独立测试程序在 Delphi 7 与 Delphi 13 上分别运行同一套
   482 项断言（覆盖日期联动、闰年、菜单条目与点击、自定义菜单集合与越界收敛、`ShowClear` /
   `ShowClearAll` 开关、星期选择、时间预设、行内编辑提交/取消、`ReadOnly` 只读行为、

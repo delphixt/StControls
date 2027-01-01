@@ -16,7 +16,7 @@ uses
   Winapi.Windows, Winapi.Messages,
   System.SysUtils, System.Classes, System.Types, System.UITypes,
   Vcl.Controls, Vcl.Forms, Vcl.Graphics, Vcl.Dialogs, Vcl.StdCtrls,
-  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Menus,
+  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Menus, Vcl.Clipbrd,
   StConsts, StDateEdit, StWeekEdit, StTimeEdit, InlineEdit_vcl,
   StToastManager, StControlsDemoText;
 {$ELSE}
@@ -24,7 +24,7 @@ uses
   Windows, Messages,
   SysUtils, Classes, Types,
   Controls, Forms, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, ComCtrls, Menus,
+  ExtCtrls, ComCtrls, Menus, Clipbrd,
   StConsts, StDateEdit, StWeekEdit, StTimeEdit, InlineEdit_vcl,
   StToastManager, StControlsDemoText;
 {$IFEND}
@@ -77,7 +77,6 @@ type
     FDateStatus, FWeekStatus, FTimeStatus, FInlineStatus, FToastStatus: TLabel;
     FDateValueEdit, FWeekValueEdit, FTimeValueEdit, FInlineTextEdit: TEdit;
     FInlineAlignCombo: TComboBox;
-    FInlinePopup: TPopupMenu;
 
     FToastPage: TPageControl;
     FToastKindCombo, FToastAnimationCombo, FToastPositionCombo: TComboBox;
@@ -225,10 +224,10 @@ type
     { InlineEdit handlers }
     procedure InlineChange(Sender: TObject);
     procedure InlineCommit(Sender: TObject; const NewText: string);
-    procedure InlineLabelContext(Sender: TObject; X, Y: Integer);
-    procedure InlineMenuClearClick(Sender: TObject);
-    procedure InlineMenuResetClick(Sender: TObject);
+    procedure InlineMenuItemClick(Sender: TObject; Index: Integer;
+      var Handled: Boolean);
     procedure InlineReadOnlyClick(Sender: TObject);
+    procedure InlineShowMenuClick(Sender: TObject);
     procedure InlineAlignmentChange(Sender: TObject);
     procedure InlineTextApplyClick(Sender: TObject);
     procedure InlineTextNameClick(Sender: TObject);
@@ -237,6 +236,13 @@ type
     procedure InlineBeginClick(Sender: TObject);
     procedure InlineCancelClick(Sender: TObject);
     procedure InlineCommitClick(Sender: TObject);
+    procedure InlineInsertDateClick(Sender: TObject);
+    procedure InlineInsertTimeClick(Sender: TObject);
+    procedure InlineSelectAllClick(Sender: TObject);
+    procedure InlineCopyClick(Sender: TObject);
+    procedure InlineClearClick(Sender: TObject);
+    procedure InlineToggleCustomClick(Sender: TObject);
+    procedure InlinePopupMenuClick(Sender: TObject);
     procedure InlineTestClickClick(Sender: TObject);
     procedure InlineTestPaintClick(Sender: TObject);
     procedure InlineTestRightClick(Sender: TObject);
@@ -1540,21 +1546,10 @@ var
   LeftPanel: TPanel;
   Scroll: TScrollBox;
   Y, I: Integer;
-  Mi: TMenuItem;
 begin
   Tab := NewTab(SDemoTabInline);
   LeftPanel := BuildPreview(Tab, SDemoInlineTitle, SDemoHintInline,
     SDemoNoteInlineName, FInlineStatus);
-
-  FInlinePopup := TPopupMenu.Create(Self);
-  Mi := TMenuItem.Create(FInlinePopup);
-  Mi.Caption := SDemoInlineMenuClear;
-  Mi.OnClick := InlineMenuClearClick;
-  FInlinePopup.Items.Add(Mi);
-  Mi := TMenuItem.Create(FInlinePopup);
-  Mi.Caption := SDemoInlineMenuReset;
-  Mi.OnClick := InlineMenuResetClick;
-  FInlinePopup.Items.Add(Mi);
 
   FInline := TInlineEdit.Create(Self);
   FInline.Parent := LeftPanel;
@@ -1566,7 +1561,7 @@ begin
   FInline.Name := 'InlineEditDemo';
   FInline.OnChange := InlineChange;
   FInline.OnCommit := InlineCommit;
-  FInline.OnLabelContext := InlineLabelContext;
+  FInline.OnMenuItemClick := InlineMenuItemClick;
   FInline.OnClick := CommonClick;
   FInline.OnDblClick := CommonDblClick;
   FInline.OnEnter := CommonEnter;
@@ -1580,6 +1575,8 @@ begin
   Y := 10;
   AddSection(Scroll, Y, SDemoSectionProps);
   AddCheckRow(Scroll, Y, 'ReadOnly', FInline.ReadOnly, InlineReadOnlyClick);
+  AddCheckRow(Scroll, Y, 'ShowContextMenu', FInline.ShowContextMenu,
+    InlineShowMenuClick);
   FInlineAlignCombo := AddComboRow(Scroll, Y, 'Alignment', AlignItems,
     AlignmentIndex(FInline.Alignment), InlineAlignmentChange);
   FInlineTextEdit := AddEditRow(Scroll, Y, 'Text', FInline.Text,
@@ -1602,6 +1599,15 @@ begin
   AddButtonGrid(Scroll, Y,
     [SDemoInlineBegin, SDemoInlineCancel, SDemoInlineCommit],
     [InlineBeginClick, InlineCancelClick, InlineCommitClick], 3);
+  AddButtonGrid(Scroll, Y,
+    [SDemoInlineInsertDate, SDemoInlineInsertTime, SDemoInlineSelectAll],
+    [InlineInsertDateClick, InlineInsertTimeClick, InlineSelectAllClick], 3);
+  AddButtonGrid(Scroll, Y,
+    [SDemoInlineCopy, SDemoInlineClear, SDemoInlinePopupMenu],
+    [InlineCopyClick, InlineClearClick, InlinePopupMenuClick], 3);
+  AddButtonGrid(Scroll, Y,
+    [SDemoInlineCustomItem],
+    [InlineToggleCustomClick], 1);
 
   AddSection(Scroll, Y, SDemoSectionTests);
   AddButtonGrid(Scroll, Y,
@@ -1622,34 +1628,19 @@ begin
   LogEvent('Inline.OnCommit: NewText=' + NewText);
 end;
 
-procedure TStControlsDemoForm.InlineLabelContext(Sender: TObject; X, Y: Integer);
-var
-  P: TPoint;
+procedure TStControlsDemoForm.InlineMenuItemClick(Sender: TObject; Index: Integer;
+  var Handled: Boolean);
 begin
-  LogEvent(Format('Inline.OnLabelContext: X=%d Y=%d Editing=%s',
-    [X, Y, BoolText(FInline.Editing)]));
-  if not FSilentMode then
-  begin
-    P := FInline.ClientToScreen(Point(X, Y));
-    FInlinePopup.PopupComponent := FInline;
-    FInlinePopup.Popup(P.X, P.Y);
-  end;
+  LogEvent(Format('Inline.OnMenuItemClick: Index=%d Cmd=%d Caption="%s" Editing=%s',
+    [Index, Ord(FInline.MenuItems[Index].Command),
+     FInline.MenuItems[Index].Caption, BoolText(FInline.Editing)]));
+  Handled := False;
 end;
 
-procedure TStControlsDemoForm.InlineMenuClearClick(Sender: TObject);
+procedure TStControlsDemoForm.InlineShowMenuClick(Sender: TObject);
 begin
-  if FInline.Editing then FInline.CancelEdit;
-  FInline.Text := '';
-  FInlineTextEdit.Text := '';
-  LogEvent('Inline label menu: Text := ""');
-end;
-
-procedure TStControlsDemoForm.InlineMenuResetClick(Sender: TObject);
-begin
-  if FInline.Editing then FInline.CancelEdit;
-  FInline.Text := FInline.Name;
-  FInlineTextEdit.Text := FInline.Text;
-  LogEvent('Inline label menu: Text := Name (' + FInline.Text + ')');
+  FInline.ShowContextMenu := TCheckBox(Sender).Checked;
+  LogEvent('Inline.ShowContextMenu := ' + BoolText(FInline.ShowContextMenu));
 end;
 
 procedure TStControlsDemoForm.InlineReadOnlyClick(Sender: TObject);
@@ -1731,6 +1722,78 @@ begin
   FInlineTextEdit.Text := FInline.Text;
   LogEvent('Inline.CommitText("' + FInline.Text + '") -> Editing=' +
     BoolText(FInline.Editing));
+end;
+
+procedure TStControlsDemoForm.InlineInsertDateClick(Sender: TObject);
+begin
+  FInline.InsertDate;
+  FInlineTextEdit.Text := FInline.EditingText;
+  LogEvent('Inline.InsertDate -> Text=' + FInline.EditingText);
+end;
+
+procedure TStControlsDemoForm.InlineInsertTimeClick(Sender: TObject);
+begin
+  FInline.InsertTime;
+  FInlineTextEdit.Text := FInline.EditingText;
+  LogEvent('Inline.InsertTime -> Text=' + FInline.EditingText);
+end;
+
+procedure TStControlsDemoForm.InlineSelectAllClick(Sender: TObject);
+begin
+  FInline.SelectAll;
+  LogEvent('Inline.SelectAll -> Editing=' + BoolText(FInline.Editing) +
+    ' Text=' + FInline.EditingText);
+end;
+
+procedure TStControlsDemoForm.InlineCopyClick(Sender: TObject);
+begin
+  FInline.CopyToClipboard;
+  LogEvent('Inline.CopyToClipboard -> Editing=' + BoolText(FInline.Editing));
+end;
+
+procedure TStControlsDemoForm.InlineClearClick(Sender: TObject);
+begin
+  FInline.Clear;
+  FInlineTextEdit.Text := FInline.Text;
+  LogEvent('Inline.Clear -> Text="' + FInline.Text + '"');
+end;
+
+procedure TStControlsDemoForm.InlineToggleCustomClick(Sender: TObject);
+var
+  I: Integer;
+  Found: Boolean;
+  It: TInlineEditMenuItem;
+begin
+  Found := False;
+  for I := 0 to FInline.MenuItems.Count - 1 do
+    if (FInline.MenuItems[I].Command = mcCustom) and
+       (FInline.MenuItems[I].Caption = SDemoInlineCustomCaption) then
+    begin
+      FInline.MenuItems.Delete(I);
+      Found := True;
+      LogEvent('Inline.MenuItems: removed custom item');
+      Break;
+    end;
+  if not Found then
+  begin
+    It := FInline.MenuItems.Insert(0);
+    It.Command := mcCustom;
+    It.Caption := SDemoInlineCustomCaption;
+    It.InsertText := '[' + FormatDateTime('yyyy-mm-dd hh:nn', Now) + '] ';
+    LogEvent('Inline.MenuItems: inserted custom item at 0');
+  end;
+  LogEvent('Inline.MenuItems.Count=' + IntToStr(FInline.MenuItems.Count));
+end;
+
+procedure TStControlsDemoForm.InlinePopupMenuClick(Sender: TObject);
+begin
+  if FSilentMode then
+    // In silent mode just fill the menu to test the builder without popping up
+    FInline.BuildContextMenu(FInline.Menu)
+  else
+    FInline.PopupContextMenu;
+  LogEvent(Format('Inline.PopupContextMenu -> Items=%d',
+    [FInline.Menu.Items.Count]));
 end;
 
 procedure TStControlsDemoForm.InlineTestClickClick(Sender: TObject);
@@ -2840,6 +2903,7 @@ var
   R: TRect;
   S: string;
   I: Integer;
+  It: TInlineEditMenuItem;
 
   procedure Note(const S: string);
   begin
@@ -3179,6 +3243,82 @@ begin
       FInline.CancelEdit;
       FInline.TestRightClick(20, 10);
       Check(not FInline.Editing, 'Inline.TestRightClick label state');
+      { Built-in context menu }
+      FInline.ResetMenuItems;
+      CheckInt(FInline.MenuItems.Count, 13, 'Inline default MenuItems count');
+      Check(FInline.MenuItems[0].Command = mcUndo, 'Inline default item 0 Undo');
+      Check(FInline.MenuItems[6].Command = mcSeparator, 'Inline default item 6 sep');
+      Check(FInline.MenuItems[10].Command = mcInsertDirectories,
+        'Inline default item 10 directories');
+      Check(FInline.MenuItems[12].Command = mcClear, 'Inline default item 12 Clear');
+      Check(FInline.DirectoryItems.Count > 0, 'Inline default DirectoryItems');
+      FInline.BuildContextMenu(FInline.Menu);
+      CheckInt(FInline.Menu.Items.Count, 13, 'Inline BuildContextMenu count');
+      FInline.ShowContextMenu := False;
+      Check(not FInline.ShowContextMenu, 'Inline.ShowContextMenu false');
+      FInline.ShowContextMenu := True;
+      Check(FInline.ShowContextMenu, 'Inline.ShowContextMenu true');
+
+      FInline.Text := 'Hello';
+      FInline.BeginEdit;
+      FInline.SelectAll;
+      Check(FInline.Editing, 'Inline.SelectAll enters edit');
+      FInline.CancelEdit;
+      FInline.InsertText(' World');
+      CheckStr(FInline.EditingText, 'Hello World', 'Inline.InsertText appends');
+      FInline.CancelEdit;
+      FInline.Text := '';
+      FInline.InsertDate;
+      CheckStr(FInline.EditingText, FormatDateTime('yyyy-mm-dd', Now),
+        'Inline.InsertDate');
+      FInline.CancelEdit;
+      FInline.Text := '';
+      FInline.InsertTime;
+      CheckStr(FInline.EditingText, FormatDateTime('hh:nn:ss', Now),
+        'Inline.InsertTime');
+      FInline.CancelEdit;
+      FInline.Text := '';
+      FInline.InsertDateTime;
+      CheckStr(FInline.EditingText,
+        FormatDateTime('yyyy-mm-dd', Now) + ' ' + FormatDateTime('hh:nn:ss', Now),
+        'Inline.InsertDateTime');
+      FInline.CancelEdit;
+      FInline.Clear;
+      CheckStr(FInline.Text, '', 'Inline.Clear label state');
+      Check(FInline.IsEmpty, 'Inline.IsEmpty true');
+      FInline.Text := 'CopyMe';
+      FInline.CopyToClipboard;
+      CheckStr(Clipboard.AsText, 'CopyMe', 'Inline.CopyToClipboard label state');
+      FInline.BeginEdit;
+      Check(FInline.Editing, 'Inline editing before Clear');
+      FInline.Clear;
+      CheckStr(FInline.EditingText, '', 'Inline.Clear edit state');
+      FInline.CancelEdit;
+      FInline.Text := 'MenuExec';
+
+      { ExecuteMenuItem: default items (InsertDate = index 7) }
+      FInline.ExecuteMenuItem(7);
+      CheckStr(FInline.EditingText, 'MenuExec' + FormatDateTime('yyyy-mm-dd', Now),
+        'Inline.ExecuteMenuItem InsertDate');
+      FInline.CancelEdit;
+
+      { Custom item at index 0 }
+      It := FInline.MenuItems.Insert(0);
+      It.Command := mcCustom;
+      It.Caption := 'Mark';
+      It.InsertText := '[] ';
+      CheckInt(FInline.MenuItems.Count, 14, 'Inline MenuItems insert custom');
+      FInline.Text := 'X';
+      FInline.ExecuteMenuItem(0);
+      CheckStr(FInline.EditingText, 'X[] ', 'Inline custom item insert');
+      FInline.CancelEdit;
+
+      { ResetMenuItems restores the default preset }
+      FInline.ResetMenuItems;
+      CheckInt(FInline.MenuItems.Count, 13, 'Inline.ResetMenuItems count');
+      FInline.ResetDirectoryItems;
+      Check(FInline.DirectoryItems.Count > 0, 'Inline.ResetDirectoryItems');
+      FInline.CommitText('Committed Text');
       FInline.Name := 'InlineEditDemo';
       FInline.Text := 'InlineEditDemo';
       FInline.Alignment := taLeftJustify;

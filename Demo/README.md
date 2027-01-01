@@ -67,14 +67,14 @@ StControlsDemo.exe --selftest selftest.log
 并在报告首行输出：
 
 ```text
-RESULT: True  checks=186 failures=0
+RESULT: True  checks=210 failures=0
 ```
 
 进程退出码：全部通过 `0`，有失败或异常 `1`。未指定报告文件名时写到可执行文件旁的
 `StControlsDemo.selftest.log`。
 
 > 本仓库在 **Delphi 7（15.0）** 与 **Delphi 13（37.0）** 下均实测编译通过，
-> 自检结果均为 `RESULT: True  checks=186 failures=0`。
+> 自检结果均为 `RESULT: True  checks=210 failures=0`。
 > Delphi 2007 / Delphi 10.3 与 D13 共用同一 Unicode 分支，源码与工程结构已适配，但本机未安装这两个版本，未实际编译。
 
 ## 3. 界面布局
@@ -83,10 +83,10 @@ RESULT: True  checks=186 failures=0
 - **左侧预览区**：当前组件的实际控件、用法提示、白底“**组件状态（实时）**”面板
   （由 250 ms 定时器刷新，显示所有只读状态属性，如 `DisplayText`、`Value`、
   `CaretSlot`、`Editing`、`SelStart/SelLength`、`IsActive`、`Count` 等）和说明文字。
-- **右侧操作区**：按“属性演示 / 右键菜单集合属性 / 方法演示 / `Test*` 辅助方法”
+- **右侧操作区**：按“属性演示 / 右键菜单集合与内置右键菜单 / 方法演示 / `Test*` 辅助方法”
   分组排列复选框、下拉框、输入框与按钮；每项操作立即生效，并写入底部事件日志。
 - **底部事件日志**：带时间戳记录每次按钮调用、属性修改和组件触发的事件
-  （`OnChange`、`OnSegmentMenuPopup`、`OnCommit`、`OnLabelContext`、
+  （`OnChange`、`OnSegmentMenuPopup`、`OnCommit`、`OnMenuItemClick`、
   `OnToastShow/OnToastClick/OnToastClose` 以及六个通用事件）。
 
 > 组件从 `TCustomControl` 继承的常规 VCL 属性（`Font`、`Align`、`Anchors`、
@@ -161,13 +161,17 @@ RESULT: True  checks=186 failures=0
 | 属性 `Alignment` | 下拉框 `taLeftJustify` / `taCenter` / `taRightJustify`，即时生效 |
 | 属性 `EditColor` / `EditBorderColor` | `EditColor 循环切换`、`EditBorderColor 循环切换` 按钮在调色板中轮换；状态面板显示十六进制颜色值 |
 | 属性 `OnChange` / `OnCommit` | 文本变化记录 `OnChange`；提交时 `OnCommit(Sender, NewText)` 记录新文本 |
-| 属性 `OnLabelContext` | 标签态（非编辑态）右键弹出 Demo 自建右键菜单（清空文本 / 恢复跟随 Name）；日志记录回调坐标 `(X, Y)` |
+| 属性 `ShowContextMenu` | 复选框；勾选/取消控制内置右键菜单的启用（取消后标签态右键无菜单） |
+| 内置右键菜单 | 在控件上直接右键（标签态或编辑态）弹出内置菜单：撤销/剪切/复制/粘贴/删除/全选、分隔线、插入日期/插入时间/插入日期时间、常用目录子菜单、分隔线、清空；菜单项按状态自动启用/禁用 |
+| 属性 `MenuItems` / `DirectoryItems` / `InsertDateFormat` / `InsertTimeFormat` | 通过“Toggle Custom Item”按钮在 `MenuItems` 首位插入/移除一个自定义项（`mcCustom`，`InsertText` 为当前时间戳）；`DirectoryItems` 默认 8 项常用目录在“常用目录”子菜单中展示；示例使用默认格式与默认目录 |
+| 属性 `OnMenuItemClick` | 点击任意内置菜单项时日志记录 `Index`、`Command`、`Caption`、`Editing`（`Handled := False`，仍执行内置命令） |
 | 通用事件 | 六个通用事件写日志 |
 | 方法 `BeginEdit` / `CancelEdit` / `CommitText` | 对应按钮 `BeginEdit`、`CancelEdit`、`CommitText(编辑框)` |
-| 属性 `Editing` | 状态面板实时显示 |
+| 方法 `InsertDate` / `InsertTime` / `SelectAll` / `CopyToClipboard` / `Clear` | 右侧“右键菜单/便捷方法”区按钮：`InsertDate`、`InsertTime`、`SelectAll`、`CopyToClipboard`、`Clear`、`PopupContextMenu`（按当前 `MenuItems` 构建并弹出菜单）、`Toggle Custom Item` |
+| 属性 `Editing` / `EditingText` / `IsEmpty` | 状态面板实时显示 |
 | `Test*` 辅助方法 | `TestMouseClick(20, 10)`、`TestPaintTo(Bitmap)`、`TestRightClick(20, 10)` 三个按钮 |
 
-> 初始 `Name = InlineEditDemo`，`Text` 默认跟随 `Name`。
+> 初始 `Name = InlineEditDemo`，`Text` 默认跟随 `Name`；默认菜单为 13 项，其中 `ExecuteMenuItem(7)` 对应“插入日期”。
 
 ### 4.5 Toast `TStToast`（页签“5. Toast TStToast”）
 
@@ -209,14 +213,14 @@ Toast 页右侧再分三个子页签：**组件属性**、**组件方法**、**�
 
 ## 5. 自检（`--selftest`）覆盖内容
 
-自检在窗口不显示的情况下依次验证并输出 PASS/FAIL 明细，共 186 项断言：
+自检在窗口不显示的情况下依次验证并输出 PASS/FAIL 明细，共 210 项断言：
 
 | 区段 | 断言要点 |
 |---|---|
 | `TStDateEdit` | 合法/闰年/非法日期、8 位与斜杠格式、`AsDate` 读写、`Clear`、`SetToday`、`StepSegment` 进位/借位、`DayMenuCount`、三个 `MenuItems` 集合的 `Add / Count / Clear`、全部 `Test*` 方法（含 `TestRevert` 还原） |
 | `TStWeekEdit` | `DayOfWeek` 越界钳制、`'星期三'`/`'周日'` 名称解析、`DayCharOf`/`ParseWeekDay`、`WeekMenuItems`、全部 `Test*` |
 | `TStTimeEdit` | 各种时间格式、`SetTime` 高低钳制、非法值归零、`AsMilliseconds`/`AsTime` 读写与回绕、`SetNow`、`StepSegment` 回绕、四个 `MenuItems`、全部 `Test*` |
-| `TInlineEdit` | `Name` 跟随与脱离跟随、`ReadOnly` 禁止编辑、`Alignment`、颜色属性、`CommitText`、`BeginEdit`/`CancelEdit`、`TestMouseClick`/`TestPaintTo`/`TestRightClick` |
+| `TInlineEdit` | `Name` 跟随与脱离跟随、`ReadOnly` 禁止编辑、`Alignment`、颜色属性、`CommitText`、`BeginEdit`/`CancelEdit`、`TestMouseClick`/`TestPaintTo`/`TestRightClick`；内置右键菜单：默认 13 项预设与分隔线/常用目录位置、`DirectoryItems` 默认非空、`BuildContextMenu` 条目数、`ShowContextMenu` 开关、`SelectAll`、`InsertText`/`InsertDate`/`InsertTime`/`InsertDateTime`、`CopyToClipboard`、`Clear`（标签态/编辑态）、`ExecuteMenuItem`、`MenuItems.Insert` 自定义项、`ResetMenuItems`/`ResetDirectoryItems` |
 | `TStToast` 属性 | 36 个 published 属性逐一写入并读回校验（含默认值） |
 | `TStToast` 方法 | 全部 15 种显示重载返回有效 ID 且 `IsActive`、`ToastBounds`、非法 ID 的 `IsActive`/`ToastBounds`、`Count` 上限、`CloseAll`、`Close`、`AllowDuplicate` 去重、`MaxCount` 淘汰、`Paused` 行为 |
 | 全局 `StToast` | `ToastManager = StToast`、全部 `Toast*` 显示/标题/持久/关闭/清空函数 |

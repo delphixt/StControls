@@ -66,10 +66,12 @@ const
   SDemoHintTime = #$952E#$76D8#$FF1A#$6570#$5B57#$952E#$8F93#$5165#$FF0C#$5DE6#$53F3#$952E#$5207#$6362#$5206#$6BB5 +
     #$FF0C#$4E0A#$002F#$4E0B#$952E#$589E#$51CF#$5F53#$524D#$5206#$6BB5#$FF1B#$53F3#$952E#$6253#$5F00 +
     #$9884#$8BBE#$83DC#$5355#$3002;
-  SDemoHintInline = #$5355#$51FB#$8FDB#$5165#$7F16#$8F91#$FF0C#$0045#$006E#$0074#$0065#$0072#$002F#$5931#$7126#$63D0 +
-    #$4EA4#$FF0C#$0045#$0073#$0063#$0020#$53D6#$6D88#$FF1B#$6807#$7B7E#$6001#$53F3#$952E#$89E6#$53D1 +
-    #$0020#$004F#$006E#$004C#$0061#$0062#$0065#$006C#$0043#$006F#$006E#$0074#$0065#$0078#$0074#$FF1B +
-    #$4E5F#$53EF#$70B9#$51FB#$53F3#$4FA7#$6309#$94AE#$3002;
+  SDemoHintInline = #$5355#$51FB#$8FDB#$5165#$7F16#$8F91#$FF0C#$0045#$006E#$0074#$0065#$0072 +
+    #$002F#$5931#$7126#$63D0#$4EA4#$FF0C#$0045#$0073#$0063#$0020#$53D6#$6D88#$FF1B#$53F3#$952E +
+    #$5F39#$51FA#$5185#$7F6E#$83DC#$5355#$FF08#$53EF#$63D2#$5165#$65E5#$671F#$002F#$65F6#$95F4 +
+    #$002F#$5E38#$7528#$76EE#$5F55#$3001#$6E05#$7A7A#$3001#$590D#$5236#$7B49#$FF0C#$53EF#$5728 +
+    #$5C5E#$6027#$0020#$004D#$0065#$006E#$0075#$0049#$0074#$0065#$006D#$0073#$0020#$4E2D#$81EA +
+    #$5B9A#$4E49#$FF09#$3002;
   SDemoHintToast = #$70B9#$51FB#$53F3#$4FA7#$6309#$94AE#$5F39#$51FA#$0020#$0054#$006F#$0061#$0073#$0074#$FF1B#$4E8B +
     #$4EF6#$0020#$0049#$0044#$0020#$4E0E#$0020#$0043#$006F#$0075#$006E#$0074#$0020#$5B9E#$65F6#$663E +
     #$793A#$5728#$72B6#$6001#$533A#$3002#$6D88#$606F#$91CC#$7684#$0020#$007C#$0020#$4F1A#$663E#$793A +
@@ -177,6 +179,7 @@ const
     #$0030#$002C#$0020#$0031#$0030#$0029;
   SDemoInlineMenuClear = #$6E05#$7A7A#$6587#$672C;
   SDemoInlineMenuReset = #$6062#$590D#$4E3A#$0020#$004E#$0061#$006D#$0065;
+  SDemoInlineCustomCaption = #$8FFD#$52A0#$6807#$8BB0;
   SDemoToastConfig = #$914D#$7F6E#$5168#$5C40#$5355#$4F8B#$0020#$0053#$0074#$0054#$006F#$0061#$0073#$0074;
   SMsgSaved = #$64CD#$4F5C#$6210#$529F#$FF1A#$6587#$4EF6#$5DF2#$4FDD#$5B58;
   SMsgInfo = #$63D0#$793A#$FF1A#$8FD9#$662F#$4E00#$6761#$0020#$0049#$006E#$0066#$006F#$0020#$901A#$77E5;
@@ -295,10 +298,12 @@ const
   SDemoHintTime = #$BC#$FC#$C5#$CC#$A3#$BA#$CA#$FD#$D7#$D6#$BC#$FC#$CA#$E4#$C8#$EB#$A3#$AC#$D7#$F3#$D3#$D2#$BC#$FC#$C7 +
     #$D0#$BB#$BB#$B7#$D6#$B6#$CE#$A3#$AC#$C9#$CF#$2F#$CF#$C2#$BC#$FC#$D4#$F6#$BC#$F5#$B5#$B1#$C7#$B0#$B7 +
     #$D6#$B6#$CE#$A3#$BB#$D3#$D2#$BC#$FC#$B4#$F2#$BF#$AA#$D4#$A4#$C9#$E8#$B2#$CB#$B5#$A5#$A1#$A3;
-  SDemoHintInline = #$B5#$A5#$BB#$F7#$BD#$F8#$C8#$EB#$B1#$E0#$BC#$AD#$A3#$AC#$45#$6E#$74#$65#$72#$2F#$CA#$A7#$BD#$B9#$CC +
-    #$E1#$BD#$BB#$A3#$AC#$45#$73#$63#$20#$C8#$A1#$CF#$FB#$A3#$BB#$B1#$EA#$C7#$A9#$CC#$AC#$D3#$D2#$BC#$FC +
-    #$B4#$A5#$B7#$A2#$20#$4F#$6E#$4C#$61#$62#$65#$6C#$43#$6F#$6E#$74#$65#$78#$74#$A3#$BB#$D2#$B2#$BF#$C9 +
-    #$B5#$E3#$BB#$F7#$D3#$D2#$B2#$E0#$B0#$B4#$C5#$A5#$A1#$A3;
+  SDemoHintInline = #$B5#$A5#$BB#$F7#$BD#$F8#$C8#$EB#$B1#$E0#$BC#$AD#$A3#$AC#$45#$6E#$74#$65#$72 +
+    #$2F#$CA#$A7#$BD#$B9#$CC#$E1#$BD#$BB#$A3#$AC#$45#$73#$63#$20#$C8#$A1#$CF#$FB#$A3#$BB#$D3#$D2 +
+    #$BC#$FC#$B5#$AF#$B3#$F6#$C4#$DA#$D6#$C3#$B2#$CB#$B5#$A5#$A3#$A8#$BF#$C9#$B2#$E5#$C8#$EB#$C8 +
+    #$D5#$C6#$DA#$2F#$CA#$B1#$BC#$E4#$2F#$B3#$A3#$D3#$C3#$C4#$BF#$C2#$BC#$A1#$A2#$C7#$E5#$BF#$D5 +
+    #$A1#$A2#$B8#$B4#$D6#$C6#$B5#$C8#$A3#$AC#$BF#$C9#$D4#$DA#$CA#$F4#$D0#$D4#$20#$4D#$65#$6E#$75 +
+    #$49#$74#$65#$6D#$73#$20#$D6#$D0#$D7#$D4#$B6#$A8#$D2#$E5#$A3#$A9#$A1#$A3;
   SDemoHintToast = #$B5#$E3#$BB#$F7#$D3#$D2#$B2#$E0#$B0#$B4#$C5#$A5#$B5#$AF#$B3#$F6#$20#$54#$6F#$61#$73#$74#$A3#$BB#$CA +
     #$C2#$BC#$FE#$20#$49#$44#$20#$D3#$EB#$20#$43#$6F#$75#$6E#$74#$20#$CA#$B5#$CA#$B1#$CF#$D4#$CA#$BE#$D4 +
     #$DA#$D7#$B4#$CC#$AC#$C7#$F8#$A1#$A3#$CF#$FB#$CF#$A2#$C0#$EF#$B5#$C4#$20#$7C#$20#$BB#$E1#$CF#$D4#$CA +
@@ -389,6 +394,7 @@ const
   SDemoInlineTestRight = #$54#$65#$73#$74#$52#$69#$67#$68#$74#$43#$6C#$69#$63#$6B#$28#$32#$30#$2C#$20#$31#$30#$29;
   SDemoInlineMenuClear = #$C7#$E5#$BF#$D5#$CE#$C4#$B1#$BE;
   SDemoInlineMenuReset = #$BB#$D6#$B8#$B4#$CE#$AA#$20#$4E#$61#$6D#$65;
+  SDemoInlineCustomCaption = #$D7#$B7#$BC#$D3#$B1#$EA#$BC#$C7;
   SDemoToastConfig = #$C5#$E4#$D6#$C3#$C8#$AB#$BE#$D6#$B5#$A5#$C0#$FD#$20#$53#$74#$54#$6F#$61#$73#$74;
   SMsgSaved = #$B2#$D9#$D7#$F7#$B3#$C9#$B9#$A6#$A3#$BA#$CE#$C4#$BC#$FE#$D2#$D1#$B1#$A3#$B4#$E6;
   SMsgInfo = #$CC#$E1#$CA#$BE#$A3#$BA#$D5#$E2#$CA#$C7#$D2#$BB#$CC#$F5#$20#$49#$6E#$66#$6F#$20#$CD#$A8#$D6#$AA;
@@ -455,6 +461,16 @@ const
     #$BD#$B9#$B5#$E3#$CA#$B1#$D3#$A6#$D3#$C3#$A3#$AC#$D7#$D4#$B6#$AF#$C7#$AF#$D6#$C6#$B5#$BD#$BA#$CF +
     #$B7#$A8#$B7#$B6#$CE#$A7#$A1#$A3;
 {$IFEND}
+const
+  { ASCII-only labels for the InlineEdit context menu demo (new in this version) }
+  SDemoInlineInsertDate = 'InsertDate';
+  SDemoInlineInsertTime = 'InsertTime';
+  SDemoInlineSelectAll = 'SelectAll';
+  SDemoInlineCopy = 'CopyToClipboard';
+  SDemoInlineClear = 'Clear';
+  SDemoInlineCustomItem = 'Toggle Custom Item';
+  SDemoInlinePopupMenu = 'PopupContextMenu';
+
 
 implementation
 

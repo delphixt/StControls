@@ -1505,6 +1505,15 @@ object StControlsDemoDFMForm: TStControlsDemoDFMForm
           Caption = 'Cycle EditBorderColor'
           Tag = 195
         end
+        object ChkInlineShowMenu: TCheckBox
+          TabOrder = 14
+          Left = 274
+          Top = 172
+          Width = 250
+          Height = 22
+          Caption = 'ShowContextMenu'
+          Tag = 332
+        end
         object LblInlineSecMethods: TLabel
           Left = 16
           Top = 206
@@ -1574,6 +1583,95 @@ object StControlsDemoDFMForm: TStControlsDemoDFMForm
           Height = 26
           Caption = 'TestRightClick(20,10)'
           Tag = 201
+        end
+        object LblInlineSecMenu: TLabel
+          Left = 16
+          Top = 338
+          Width = 520
+          Height = 22
+          AutoSize = False
+          Caption = ''
+        end
+        object BtnInlineInsertDate: TButton
+          TabOrder = 15
+          Left = 16
+          Top = 368
+          Width = 250
+          Height = 26
+          Caption = 'InsertDate'
+          Tag = 274
+        end
+        object BtnInlineInsertTime: TButton
+          TabOrder = 16
+          Left = 274
+          Top = 368
+          Width = 250
+          Height = 26
+          Caption = 'InsertTime'
+          Tag = 275
+        end
+        object BtnInlineSelectAll: TButton
+          TabOrder = 17
+          Left = 532
+          Top = 368
+          Width = 250
+          Height = 26
+          Caption = 'SelectAll'
+          Tag = 276
+        end
+        object BtnInlineCopy: TButton
+          TabOrder = 18
+          Left = 16
+          Top = 400
+          Width = 250
+          Height = 26
+          Caption = 'CopyToClipboard'
+          Tag = 277
+        end
+        object BtnInlineClear: TButton
+          TabOrder = 19
+          Left = 274
+          Top = 400
+          Width = 250
+          Height = 26
+          Caption = 'Clear'
+          Tag = 278
+        end
+        object BtnInlineToggleCustom: TButton
+          TabOrder = 20
+          Left = 532
+          Top = 400
+          Width = 250
+          Height = 26
+          Caption = 'Toggle Custom Item'
+          Tag = 279
+        end
+        object BtnInlinePopupMenu: TButton
+          TabOrder = 21
+          Left = 16
+          Top = 432
+          Width = 250
+          Height = 26
+          Caption = 'PopupContextMenu'
+          Tag = 280
+        end
+        object BtnInlineBuildMenu: TButton
+          TabOrder = 22
+          Left = 274
+          Top = 432
+          Width = 250
+          Height = 26
+          Caption = 'BuildContextMenu'
+          Tag = 281
+        end
+        object BtnInlineResetMenu: TButton
+          TabOrder = 23
+          Left = 532
+          Top = 432
+          Width = 250
+          Height = 26
+          Caption = 'ResetMenuItems'
+          Tag = 282
         end
       end
     end
@@ -2595,14 +2693,6 @@ object StControlsDemoDFMForm: TStControlsDemoDFMForm
           end
         end
       end
-    end
-  end
-  object PopupInline: TPopupMenu
-    object MiInlineClear: TMenuItem
-      Caption = 'Clear text'
-    end
-    object MiInlineReset: TMenuItem
-      Caption = 'Text := Name'
     end
   end
   object ToastMain: TStToast

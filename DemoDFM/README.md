@@ -14,7 +14,7 @@
 | 文件 | 说明 |
 |---|---|
 | `StControlsDemoDFM.dpr` | 工程入口。`Application.CreateForm(TStControlsDemoDFMForm, StControlsDemoDFMForm)` 由 DFM 流加载窗体（`StControlsDemoDFMForm` 是 `StControlsDemoDFMMain.pas` 接口段声明的全局窗体变量）；支持 `--selftest [报告文件]` |
-| `StControlsDemoDFMMain.dfm` | **设计期窗体（纯 ASCII）**：窗体上全部 309 个对象——5 个组件的 10 个实例（含只读第二实例）、140 个 `TButton`、84 个 `TLabel`、20 个 `TCheckBox`、17 个 `TEdit`、7 个 `TScrollBox`、4 个 `TComboBox`、12 个 `TPanel`、8 个 `TTabSheet`、2 个 `TPageControl`、2 个 `TStToast`、1 个 `TMemo`、1 个 `TPopupMenu` + 2 个 `TMenuItem`、1 个 `TTimer` 及根窗体 |
+| `StControlsDemoDFMMain.dfm` | **设计期窗体（纯 ASCII）**：窗体上全部 317 个对象——5 个组件的 10 个实例（含只读第二实例）、149 个 `TButton`、85 个 `TLabel`、21 个 `TCheckBox`、17 个 `TEdit`、7 个 `TScrollBox`、4 个 `TComboBox`、12 个 `TPanel`、8 个 `TTabSheet`、2 个 `TPageControl`、2 个 `TStToast`、1 个 `TMemo`、1 个 `TTimer` 及根窗体 |
 | `StControlsDemoDFMMain.pas` | 主窗体 `TStControlsDemoDFMForm`（字段全部对应 DFM 对象，接口段含全局窗体变量 `var StControlsDemoDFMForm: TStControlsDemoDFMForm;`）。只写逻辑与属性赋值，**不含任何组件 `Create`**（只有 `TestPaintTo` 用的临时 `TBitmap` 与自检报告 `TStringList`） |
 | `StControlsDemoDFMText.pas` | 界面字符串表。源码纯 ASCII：Unicode 版用 `#$XXXX` 码点，Ansi 版用 GBK 字节；DFM 里只放英文占位，中文标题在 `ApplyLocalization` 中统一赋值，因此 DFM 本身保持纯 ASCII、可跨代码页使用 |
 | `StControlsDemoDFM.manifest` / `.rc` / `.res` | 应用清单资源（启用 comctl32 v6 视觉样式）。`.res` 已随仓库提供，`build.bat` 在缺失时会尝试用 `brcc32` 重新生成 |
@@ -26,9 +26,9 @@
 ### 2.1 设计期（DFM）
 
 - 窗体 `StControlsDemoDFMForm` 继承自 `TForm`，所有子对象都写在 `.dfm` 中：面板、页签、滚动区、
-  标签、按钮、复选框、编辑框、下拉框、日志 `TMemo`、右键菜单 `PopupInline`、刷新定时器 `UiTimer`，
+  标签、按钮、复选框、编辑框、下拉框、日志 `TMemo`、刷新定时器 `UiTimer`，
   以及非可视组件 `ToastMain`、`ToastAlt`（`TStToast`）。
-- 每个交互控件在 DFM 中带唯一 `Tag`（共 181 个，不重复），代码按 `Tag` 分发到同一组事件处理器
+- 每个交互控件在 DFM 中带唯一 `Tag`（共 191 个，不重复），代码按 `Tag` 分发到同一组事件处理器
   （见 2.3）。`Tag` 只是整数，不依赖任何自定义组件属性，D7–D13 完全一致。
 - 两个只读的第二实例 `StDateSecond` / `StWeekSecond` / `StTimeSecond` / `InlineSecond`
   用来演示“同一窗体放多个同类组件、各自独立配置”（属性同样在代码中设置）。
@@ -46,8 +46,8 @@
 |---|---|
 | `ApplyLocalization` | 把窗体标题、5 个主页签、3 个 Toast 子页签、所有分组/提示/注释标签的 `Caption` 设为字符串表里的中文文案 |
 | `ApplyStyles` | 统一字体与配色：标题栏 `RGB(31,78,121)` 白字、`Lbl*` 透明、分组标题粗体 10 号、状态面板 `Consolas`、日志 `Consolas`、各卡片 `ParentBackground := False` + 背景色、`BtnLogClear.Anchors := [akTop, akRight]`、`MemoLog.ScrollBars := ssBoth` 等 |
-| `SetInitialValues` | 五个组件的初始属性：`StDateMain.Value := '2026-12-28'`、`StWeekMain.Value := '3'`、`StTimeMain.Value := '22:30:00,000'`、`InlineEditDemo` 的对齐/配色/`ReadOnly`、`ToastMain` 全部 36 个 published 属性显式赋值、`ToastAlt` 另一套配置（`tkSuccess` / `taSlideRight` / `tpTopLeft` / 字体 `Tahoma 10 粗体` 等）、各 `TCheckBox`/`TComboBox`/`TEdit` 的初始值 |
-| `BindEvents` | 绑定组件事件：`StDateMain.OnChange / OnSegmentMenuPopup`、`StWeekMain.*`、`StTimeMain.*`、`InlineEditDemo.OnChange / OnCommit / OnLabelContext`、`PopupInline` 的两个菜单项、`ToastMain` / `ToastAlt` 的 `OnToastShow / OnToastClick / OnToastClose`、`UiTimer.OnTimer`（并 `UiTimer.Enabled := not FSilentMode`）、八个可视控件的 `OnClick / OnDblClick / OnEnter / OnExit` 及 D2007+ 的 `OnMouseEnter / OnMouseLeave` |
+| `SetInitialValues` | 五个组件的初始属性：`StDateMain.Value := '2026-12-28'`、`StWeekMain.Value := '3'`、`StTimeMain.Value := '22:30:00,000'`、`InlineEditDemo` 的对齐/配色/`ReadOnly`/`ShowContextMenu`、`ToastMain` 全部 36 个 published 属性显式赋值、`ToastAlt` 另一套配置（`tkSuccess` / `taSlideRight` / `tpTopLeft` / 字体 `Tahoma 10 粗体` 等）、各 `TCheckBox`/`TComboBox`/`TEdit` 的初始值 |
+| `BindEvents` | 绑定组件事件：`StDateMain.OnChange / OnSegmentMenuPopup`、`StWeekMain.*`、`StTimeMain.*`、`InlineEditDemo.OnChange / OnCommit / OnMenuItemClick`、`ToastMain` / `ToastAlt` 的 `OnToastShow / OnToastClick / OnToastClose`、`UiTimer.OnTimer`（并 `UiTimer.Enabled := not FSilentMode`）、八个可视控件的 `OnClick / OnDblClick / OnEnter / OnExit` 及 D2007+ 的 `OnMouseEnter / OnMouseLeave` |
 | `WireComponentEvents` | 遍历 `Components[]`，按控件类型与 `Tag` 统一挂接事件：`TButton.OnClick := CmdClick`、`TCheckBox.OnClick := OptClick`、`TComboBox.OnChange := CboChange`、整数编辑框（`Tag` 510–521）`OnExit := ToastIntEditExit`、`OnKeyPress := ToastIntEditKeyPress` |
 | `SyncToastControls` | 把 `ToastMain` 的当前属性值回填到属性页的下拉框、整数框与复选框；开头用 `FLoading` 静默保护，避免回填触发 `OnChange`/`OnExit` |
 | `UpdateAllStatus` | 刷新五个“组件状态（实时）”面板（`Timer` 每 250 ms 再刷新一次；`--selftest` 时定时器关闭） |
@@ -58,14 +58,14 @@
 ### 2.3 事件分发（Tag 驱动）
 
 - `CmdClick`：`T := (Sender as TControl).Tag; case T of ...` 覆盖 100（清日志）、110–139（日期）、
-  140–159（星期）、160–190（时间）、191–201（行内编辑）、210–233（Toast 组件方法/预设/第二实例）、
+  140–159（星期）、160–190（时间）、191–201 与 274–282（行内编辑，后者为内置右键菜单/便捷方法）、210–233（Toast 组件方法/预设/第二实例）、
   240–249（关闭提示文字、配色循环、字体循环、恢复默认）、260–273（全局 `Toast*`）。
-- `OptClick`：`Tag` 301–303 / 311–312 / 321–323 / 331 / 341–351 对应各复选框，直接写入组件属性并写日志。
+- `OptClick`：`Tag` 301–303 / 311–312 / 321–323 / 331–332 / 341–351 对应各复选框（332 为 `ShowContextMenu`），直接写入组件属性并写日志。
 - `CboChange`：`Tag` 401（`TInlineEdit.Alignment`）、402（`TStToast.Kind`）、403（`Animation`）、404（`Position`）。
 - 整数属性编辑框：`Tag` 510–521，`OnExit`（以及 Enter 键）解析并应用；越界按组件文档范围钳制，
   非法文本还原原值并写日志（`ToastMain.<属性>: invalid integer, value restored` / `clamped from N`）。
 - 组件事件回调（`DateChange`、`WeekChange`、`TimeChange`、`InlineChange`、`InlineCommit`、
-  `InlineLabelContext`、`*MenuPopup`、`ToastShowEvent`、`ToastClickEvent`、`ToastCloseEvent`）统一写入
+  `InlineMenuItemClick`、`*MenuPopup`、`ToastShowEvent`、`ToastClickEvent`、`ToastCloseEvent`）统一写入
   底部日志并调用 `UpdateAllStatus`；`UiTimerTick` 在非静默模式下刷新状态面板。
 
 ### 2.4 一个 DFM 特有的注意点：重命名组件会解除字段绑定
@@ -160,18 +160,18 @@ StControlsDemoDFM.exe --selftest selftest.log
 自检不显示窗口，逐项断言全部组件的属性读写、方法行为、事件与全局函数，并在报告首行输出：
 
 ```text
-RESULT: True  checks=201 failures=0
+RESULT: True  checks=219 failures=0
 ```
 
 进程退出码：全部通过 `0`，有失败或异常 `1`。未指定报告文件名时写到可执行文件旁的
 `StControlsDemoDFM.selftest.log`。
 
-自检分 9 个区段共 201 项：`DFM components` 10 项、`TStDateEdit` 29 项、`TStWeekEdit` 20 项、
-`TStTimeEdit` 27 项、`TInlineEdit` 18 项、`TStToast properties` 38 项、`TStToast methods` 43 项、
+自检分 9 个区段共 219 项：`DFM components` 10 项、`TStDateEdit` 29 项、`TStWeekEdit` 20 项、
+`TStTimeEdit` 27 项、`TInlineEdit` 36 项、`TStToast properties` 38 项、`TStToast methods` 43 项、
 `Second TStToast instance (ToastAlt)` 5 项、`Global StToast helpers` 11 项。
 
 > 本仓库在 **Delphi 7（15.0）** 与 **Delphi 13（37.0）** 下均实测编译通过，
-> 自检结果均为 `RESULT: True  checks=201 failures=0`。
+> 自检结果均为 `RESULT: True  checks=219 failures=0`。
 > D13 编译时会看到 3 条来自组件包原有单元 `StToastCore.pas` 的 `H2443` Hint（未展开内联函数），
 > 不是 Demo 的问题也不影响结果；Demo 自身的 `.pas` / `.dfm` 在 D7 下零警告零提示。
 > Delphi 2007 / Delphi 10.3 与 D13 共用同一 Unicode 分支，源码与工程结构已适配，但本机未安装这两个版本，未实际编译。
@@ -259,11 +259,15 @@ RESULT: True  checks=201 failures=0
 | 属性 `Alignment` | 下拉框 `CboInlineAlign`：`taLeftJustify` / `taCenter` / `taRightJustify`，即时生效 |
 | 属性 `EditColor` / `EditBorderColor` | `Cycle EditColor`、`Cycle EditBorderColor` 在调色板中轮换；状态面板显示十六进制颜色值 |
 | 属性 `OnChange` / `OnCommit` | 文本变化记录 `OnChange`（`Name`、`Text`）；提交时 `OnCommit(Sender, NewText)` 记录新文本 |
-| 属性 `OnLabelContext` | 标签态右键弹出 DFM 中的 `PopupInline`（`Clear text` / `Text := Name`），日志记录回调坐标 `(X, Y)` 与 `Editing` |
+| 属性 `ShowContextMenu` | 复选框 `ChkInlineShowMenu`；控制内置右键菜单启用（`SetInitialValues` 中设为 `True`），取消后标签态右键不再弹出菜单 |
+| 内置右键菜单 | 在控件上直接右键（标签态或编辑态）弹出内置菜单：撤销/剪切/复制/粘贴/删除/全选、分隔线、插入日期/插入时间/插入日期时间、常用目录子菜单、分隔线、清空 |
+| 属性 `MenuItems` / `DirectoryItems` | `Toggle Custom Item` 按钮在 `MenuItems` 首位插入/移除自定义项（`mcCustom`，`InsertText` 为当前时间戳），`ResetMenuItems` 恢复默认 13 项；`DirectoryItems` 使用默认 8 项常用目录 |
+| 属性 `OnMenuItemClick` | 点击任意内置菜单项时日志记录 `Index`、`Command`、`Caption`、`Editing`（`Handled := False`） |
+| 方法 `InsertDate` / `InsertTime` / `SelectAll` / `CopyToClipboard` / `Clear` | 右侧 `Context menu` 分组按钮：`InsertDate`、`InsertTime`、`SelectAll`、`CopyToClipboard`、`Clear`、`PopupContextMenu`（非静默时弹出，静默时仅构建）、`BuildContextMenu`、`ResetMenuItems` |
 | 通用事件 | 六个通用事件写日志 |
 | 方法 `BeginEdit` / `CancelEdit` / `CommitText` | `BeginEdit`、`CancelEdit`、`CommitText(Edit)` 按钮 |
-| 属性 `Editing` | 状态面板实时显示 |
-| `Test*` 辅助方法 | `TestMouseClick(20,10)`、`TestPaintTo(canvas)`、`TestRightClick(20,10)` 按钮 |
+| 属性 `Editing` / `EditingText` / `IsEmpty` | 状态面板实时显示（并显示 `ShowContextMenu` 与 `MenuItems.Count`） |
+| `Test*` 辅助方法 | `TestMouseClick(20,10)`、`TestPaintTo(canvas)`、`TestRightClick(20,10)` 按钮（`TestRightClick` 仅触发旧标签态回调，不影响内置菜单） |
 
 > 初始 `Name = InlineEditDemo`，`Text` 默认跟随 `Name`；右侧第二实例 `InlineSecond` 为只读、右对齐、
 > `EditColor = clInfoBk`、`EditBorderColor = clRed`、`Text = 'Right aligned'`。
@@ -316,7 +320,7 @@ Toast 页右侧再分三个子页签：**组件属性**（`TabToastProps`）、*
 
 ## 6. 自检（`--selftest`）覆盖内容
 
-自检在窗口不显示的情况下依次验证并输出 PASS/FAIL 明细，共 **201 项**断言：
+自检在窗口不显示的情况下依次验证并输出 PASS/FAIL 明细，共 **219 项**断言：
 
 | 区段 | 项数 | 断言要点 |
 |---|---|---|
@@ -324,7 +328,7 @@ Toast 页右侧再分三个子页签：**组件属性**（`TabToastProps`）、*
 | `TStDateEdit` | 29 | 合法/闰年/非法日期、8 位与斜杠格式、`AsDate` 读写、`Clear`、`SetToday`、`StepSegment`、`DayMenuCount`、三个 `MenuItems` 集合的 `Add / Count / Clear`、全部 `Test*`（含 `TestRevert` 还原） |
 | `TStWeekEdit` | 20 | `DayOfWeek` 越界钳制、`'星期三'`/`'周日'` 名称解析、`DayCharOf` / `ParseWeekDay`、`WeekMenuItems`、全部 `Test*` |
 | `TStTimeEdit` | 27 | 各种时间格式、`SetTime` 高低钳制、非法值归零、`AsMilliseconds` / `AsTime` 读写与回绕、`SetNow`、`StepSegment` 回绕、四个 `MenuItems`、全部 `Test*` |
-| `TInlineEdit` | 18 | 初始 `Text` 跟随 `Name`、改名跟随与脱离跟随（通过局部变量 `IE`，结束时恢复 `InlineEditDemo` 并重新绑定字段）、`ReadOnly`、`Alignment`、颜色属性、`CommitText`、`BeginEdit` / `CancelEdit`、`TestMouseClick` / `TestPaintTo` / `TestRightClick` |
+| `TInlineEdit` | 36 | 初始 `Text` 跟随 `Name`、改名跟随与脱离跟随（通过局部变量 `IE`，结束时恢复 `InlineEditDemo` 并重新绑定字段）、`ReadOnly`、`Alignment`、颜色属性、`CommitText`、`BeginEdit` / `CancelEdit`、`TestMouseClick` / `TestPaintTo` / `TestRightClick`；内置右键菜单：默认 13 项预设与关键下标（撤销 / 分隔线 / 常用目录 / 清空）、`DirectoryItems` 默认非空、`BuildContextMenu` 条目数、`ShowContextMenu` 开关、`InsertText`、`InsertDate`、`ExecuteMenuItem(7)`、`MenuItems.Insert` 自定义项并执行、`ResetMenuItems` / `ResetDirectoryItems`、`CopyToClipboard`（标签态）、`Clear`（标签态） |
 | `TStToast properties` | 38 | `ToastMain` 的 36 个 published 属性逐一写入并读回校验（含默认值） |
 | `TStToast methods` | 43 | 全部 15 种显示重载返回有效 ID 且 `IsActive`、`ToastBounds`、非法 ID 的 `IsActive` / `ToastBounds`、`Count` 上限、`CloseAll`、`Close`、`AllowDuplicate` 去重、`MaxCount` 淘汰、`Paused` 行为 |
 | `Second TStToast instance (ToastAlt)` | 5 | `CloseAll` 后 `Count = 0`、`ToastAlt.ShowEx` 返回 ID、`ToastAlt.IsActive`、`ToastMain.Count = 0`（两个实例互不影响）、再次 `CloseAll` 清空 |
@@ -343,5 +347,5 @@ Toast 页右侧再分三个子页签：**组件属性**（`TabToastProps`）、*
   - `Demo/` 是**纯代码**构建窗体（无 DFM），适合学习如何在运行期动态创建控件；
   - `DemoDFM/` 是**设计期 DFM** 构建（运行期零创建，属性在代码中赋值或修改），更贴近实际安装组件包后
     在 IDE 里拖放控件、再在 `FormCreate` 和事件中写代码的工程用法；
-  - 两者覆盖的组件属性、方法、事件与全局函数一致；`Demo/` 自检 186 项，`DemoDFM/` 自检 201 项
-    （多出 10 项 DFM 归属断言与 5 项 `ToastAlt` 第二实例断言）。
+  - 两者覆盖的组件属性、方法、事件与全局函数一致；`Demo/` 自检 210 项，`DemoDFM/` 自检 219 项
+    （多出 10 项 DFM 归属断言与 5 项 `ToastAlt` 第二实例断言，部分菜单断言组织略有不同）。

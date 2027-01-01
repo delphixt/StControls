@@ -25,7 +25,7 @@ uses
   Winapi.Windows, Winapi.Messages,
   System.SysUtils, System.Classes, System.Types, System.UITypes,
   Vcl.Controls, Vcl.Forms, Vcl.Graphics, Vcl.StdCtrls,
-  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Menus,
+  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Menus, Vcl.Clipbrd,
   StConsts, StDateEdit, StWeekEdit, StTimeEdit, InlineEdit_vcl,
   StToastManager, StControlsDemoDFMText;
 {$ELSE}
@@ -33,7 +33,7 @@ uses
   Windows, Messages,
   SysUtils, Classes, Types,
   Controls, Forms, Graphics, StdCtrls,
-  ExtCtrls, ComCtrls, Menus,
+  ExtCtrls, ComCtrls, Menus, Clipbrd,
   StConsts, StDateEdit, StWeekEdit, StTimeEdit, InlineEdit_vcl,
   StToastManager, StControlsDemoDFMText;
 {$IFEND}
@@ -241,6 +241,17 @@ type
     BtnInlineTestClick: TButton;
     BtnInlineTestPaint: TButton;
     BtnInlineTestRight: TButton;
+    LblInlineSecMenu: TLabel;
+    ChkInlineShowMenu: TCheckBox;
+    BtnInlineInsertDate: TButton;
+    BtnInlineInsertTime: TButton;
+    BtnInlineSelectAll: TButton;
+    BtnInlineCopy: TButton;
+    BtnInlineClear: TButton;
+    BtnInlineToggleCustom: TButton;
+    BtnInlinePopupMenu: TButton;
+    BtnInlineBuildMenu: TButton;
+    BtnInlineResetMenu: TButton;
     TabToast: TTabSheet;
     PnlToastPrev: TPanel;
     LblToastTitle: TLabel;
@@ -358,9 +369,6 @@ type
     LblToastSecGlobalCtl: TLabel;
     BtnGToastClose: TButton;
     BtnGToastClear: TButton;
-    PopupInline: TPopupMenu;
-    MiInlineClear: TMenuItem;
-    MiInlineReset: TMenuItem;
     ToastMain: TStToast;
     ToastAlt: TStToast;
     UiTimer: TTimer;
@@ -371,6 +379,7 @@ type
     FLastToastId: Integer;
     FLastGlobalToastId: Integer;
     FFontStep: Integer;
+    FInlineCustomAdded: Boolean;
 
     procedure ApplyLocalization;
     procedure ApplyStyles;
@@ -411,9 +420,8 @@ type
       X, Y: Integer; var Handled: Boolean);
     procedure InlineChange(Sender: TObject);
     procedure InlineCommit(Sender: TObject; const NewText: string);
-    procedure InlineLabelContext(Sender: TObject; X, Y: Integer);
-    procedure InlineMenuClearClick(Sender: TObject);
-    procedure InlineMenuResetClick(Sender: TObject);
+    procedure InlineMenuItemClick(Sender: TObject; Index: Integer;
+      var Handled: Boolean);
     procedure ToastShowEvent(Sender: TObject; AToastId: Integer);
     procedure ToastClickEvent(Sender: TObject; AToastId: Integer;
       AButton: TMouseButton);
@@ -604,6 +612,7 @@ begin
   LblInlineSecProps.Caption := SDemoSectionProps;
   LblInlineSecMethods.Caption := SDemoSectionMethods;
   LblInlineSecTests.Caption := SDemoSectionTests;
+  LblInlineSecMenu.Caption := 'Context menu';
 
   LblToastTitle.Caption := SDemoToastTitle;
   LblToastHint.Caption := SDemoHintToast;
@@ -744,6 +753,7 @@ begin
   StyleSection(LblInlineSecProps);
   StyleSection(LblInlineSecMethods);
   StyleSection(LblInlineSecTests);
+  StyleSection(LblInlineSecMenu);
   StyleSection(LblToastSecBasic);
   StyleSection(LblToastSecLayout);
   StyleSection(LblToastSecLook);
@@ -807,7 +817,9 @@ begin
   InlineSecond.EditBorderColor := clRed;
   InlineSecond.ReadOnly := True;
   CboInlineAlign.ItemIndex := 0;
+  InlineEditDemo.ShowContextMenu := True;
   ChkInlineReadOnly.Checked := InlineEditDemo.ReadOnly;
+  ChkInlineShowMenu.Checked := InlineEditDemo.ShowContextMenu;
   EdInlineText.Text := InlineEditDemo.Text;
 
   { ---- TStToast: ToastMain (controlled by the UI) ---- }
@@ -897,9 +909,7 @@ begin
   { TInlineEdit events }
   InlineEditDemo.OnChange := InlineChange;
   InlineEditDemo.OnCommit := InlineCommit;
-  InlineEditDemo.OnLabelContext := InlineLabelContext;
-  MiInlineClear.OnClick := InlineMenuClearClick;
-  MiInlineReset.OnClick := InlineMenuResetClick;
+  InlineEditDemo.OnMenuItemClick := InlineMenuItemClick;
 
   { TStToast events - bound on both DFM instances }
   ToastMain.OnToastShow := ToastShowEvent;
@@ -1336,6 +1346,12 @@ begin
         InlineEditDemo.ReadOnly := C.Checked;
         LogEvent('InlineEditDemo.ReadOnly := ' +
           BoolText(InlineEditDemo.ReadOnly));
+      end;
+    332:
+      begin
+        InlineEditDemo.ShowContextMenu := C.Checked;
+        LogEvent('InlineEditDemo.ShowContextMenu := ' +
+          BoolText(InlineEditDemo.ShowContextMenu));
       end;
 
     { TStToast on ToastMain }
@@ -2132,6 +2148,86 @@ begin
         InlineEditDemo.TestRightClick(20, 10);
         LogEvent('TestRightClick(20, 10) -> OnLabelContext fired');
       end;
+    274:
+      begin
+        InlineEditDemo.InsertDate;
+        LogEvent('InlineEditDemo.InsertDate -> Text=' +
+          InlineEditDemo.EditingText);
+      end;
+    275:
+      begin
+        InlineEditDemo.InsertTime;
+        LogEvent('InlineEditDemo.InsertTime -> Text=' +
+          InlineEditDemo.EditingText);
+      end;
+    276:
+      begin
+        InlineEditDemo.SelectAll;
+        LogEvent('InlineEditDemo.SelectAll -> Editing=' +
+          BoolText(InlineEditDemo.Editing) + ' Text=' +
+          InlineEditDemo.EditingText);
+      end;
+    277:
+      begin
+        InlineEditDemo.CopyToClipboard;
+        LogEvent('InlineEditDemo.CopyToClipboard -> Editing=' +
+          BoolText(InlineEditDemo.Editing));
+      end;
+    278:
+      begin
+        InlineEditDemo.Clear;
+        LogEvent('InlineEditDemo.Clear -> Text="' + InlineEditDemo.Text + '"');
+      end;
+    279:
+      begin
+        if FInlineCustomAdded then
+        begin
+          for I := InlineEditDemo.MenuItems.Count - 1 downto 0 do
+            if (InlineEditDemo.MenuItems[I].Command = mcCustom) and
+               (InlineEditDemo.MenuItems[I].Caption = SDemoInlineCustomCaption) then
+            begin
+              InlineEditDemo.MenuItems.Delete(I);
+              FInlineCustomAdded := False;
+              LogEvent('InlineEditDemo.MenuItems: removed custom item');
+              Break;
+            end;
+        end
+        else
+        begin
+          with InlineEditDemo.MenuItems.Insert(0) do
+          begin
+            Command := mcCustom;
+            Caption := SDemoInlineCustomCaption;
+            InsertText := '[' + FormatDateTime('yyyy-mm-dd hh:nn', Now) + '] ';
+          end;
+          FInlineCustomAdded := True;
+          LogEvent('InlineEditDemo.MenuItems: inserted custom item at 0');
+        end;
+        LogEvent('InlineEditDemo.MenuItems.Count=' +
+          IntToStr(InlineEditDemo.MenuItems.Count));
+      end;
+    280:
+      begin
+        if FSilentMode then
+          InlineEditDemo.BuildContextMenu(InlineEditDemo.Menu)
+        else
+          InlineEditDemo.PopupContextMenu;
+        LogEvent(Format('InlineEditDemo.PopupContextMenu -> built items=%d',
+          [InlineEditDemo.Menu.Items.Count]));
+      end;
+    281:
+      begin
+        InlineEditDemo.BuildContextMenu(InlineEditDemo.Menu);
+        LogEvent(Format('InlineEditDemo.BuildContextMenu -> items=%d first="%s"',
+          [InlineEditDemo.Menu.Items.Count, InlineEditDemo.Menu.Items[0].Caption]));
+      end;
+    282:
+      begin
+        InlineEditDemo.ResetMenuItems;
+        FInlineCustomAdded := False;
+        LogEvent('InlineEditDemo.ResetMenuItems -> Count=' +
+          IntToStr(InlineEditDemo.MenuItems.Count));
+      end;
 
     { ---- TStToast methods (ToastMain) ---- }
     210: TrackToast(ToastMain.Show(SMsgSaved), 'ToastMain.Show');
@@ -2472,7 +2568,7 @@ begin
     110..139: EdDateValue.Text := StDateMain.Value;
     140..159: EdWeekValue.Text := StWeekMain.Value;
     160..190: EdTimeValue.Text := StTimeMain.Value;
-    191..201: EdInlineText.Text := InlineEditDemo.Text;
+    191..201, 274..282: EdInlineText.Text := InlineEditDemo.Text;
   end;
   UpdateAllStatus;
 end;
@@ -2540,38 +2636,16 @@ begin
   LogEvent('InlineEditDemo.OnCommit: NewText=' + NewText);
 end;
 
-procedure TStControlsDemoDFMForm.InlineLabelContext(Sender: TObject;
-  X, Y: Integer);
-var
-  P: TPoint;
+procedure TStControlsDemoDFMForm.InlineMenuItemClick(Sender: TObject;
+  Index: Integer; var Handled: Boolean);
 begin
-  LogEvent(Format('InlineEditDemo.OnLabelContext: X=%d Y=%d Editing=%s',
-    [X, Y, BoolText(InlineEditDemo.Editing)]));
-  if not FSilentMode then
-  begin
-    P := InlineEditDemo.ClientToScreen(Point(X, Y));
-    PopupInline.PopupComponent := InlineEditDemo;
-    PopupInline.Popup(P.X, P.Y);
-  end;
+  LogEvent(Format('InlineEditDemo.OnMenuItemClick: Index=%d Cmd=%d Caption="%s" Editing=%s',
+    [Index, Ord(InlineEditDemo.MenuItems[Index].Command),
+     InlineEditDemo.MenuItems[Index].Caption,
+     BoolText(InlineEditDemo.Editing)]));
+  Handled := False;
 end;
 
-procedure TStControlsDemoDFMForm.InlineMenuClearClick(Sender: TObject);
-begin
-  if InlineEditDemo.Editing then InlineEditDemo.CancelEdit;
-  InlineEditDemo.Text := '';
-  EdInlineText.Text := '';
-  LogEvent('Inline label menu: Text := ""');
-  UpdateAllStatus;
-end;
-
-procedure TStControlsDemoDFMForm.InlineMenuResetClick(Sender: TObject);
-begin
-  if InlineEditDemo.Editing then InlineEditDemo.CancelEdit;
-  InlineEditDemo.Text := InlineEditDemo.Name;
-  EdInlineText.Text := InlineEditDemo.Text;
-  LogEvent('Inline label menu: Text := Name (' + InlineEditDemo.Text + ')');
-  UpdateAllStatus;
-end;
 
 procedure TStControlsDemoDFMForm.ToastShowEvent(Sender: TObject;
   AToastId: Integer);
@@ -2832,7 +2906,9 @@ begin
     'ReadOnly    : ' + BoolText(InlineEditDemo.ReadOnly) + #13#10 +
     'Alignment   : ' + AlignmentText(InlineEditDemo.Alignment) + #13#10 +
     'EditColor   : ' + ColorHex(InlineEditDemo.EditColor) + #13#10 +
-    'EditBorder  : ' + ColorHex(InlineEditDemo.EditBorderColor);
+    'EditBorder  : ' + ColorHex(InlineEditDemo.EditBorderColor) + #13#10 +
+    'ShowMenu    : ' + BoolText(InlineEditDemo.ShowContextMenu) + #13#10 +
+    'MenuItems   : ' + IntToStr(InlineEditDemo.MenuItems.Count);
 end;
 
 function TStControlsDemoDFMForm.ToastStatusText: string;
@@ -2905,6 +2981,7 @@ var
   S: string;
   I: Integer;
   IE: TInlineEdit;
+  It: TInlineEditMenuItem;
 
   procedure Note(const S: string);
   begin
@@ -3271,16 +3348,68 @@ begin
         IE.CancelEdit;
         IE.TestRightClick(20, 10);
         Check(not IE.Editing, 'Inline.TestRightClick label state');
+        { Built-in context menu }
+        IE.ResetMenuItems;
+        CheckInt(IE.MenuItems.Count, 13, 'Inline default MenuItems count');
+        Check(IE.MenuItems[0].Command = mcUndo, 'Inline default item 0 Undo');
+        Check(IE.MenuItems[6].Command = mcSeparator, 'Inline default item 6 sep');
+        Check(IE.MenuItems[10].Command = mcInsertDirectories,
+          'Inline default item 10 directories');
+        Check(IE.MenuItems[12].Command = mcClear, 'Inline default item 12 Clear');
+        Check(IE.DirectoryItems.Count > 0, 'Inline default DirectoryItems');
+        IE.BuildContextMenu(IE.Menu);
+        CheckInt(IE.Menu.Items.Count, 13, 'Inline BuildContextMenu count');
+        IE.ShowContextMenu := False;
+        Check(not IE.ShowContextMenu, 'Inline.ShowContextMenu false');
+        IE.ShowContextMenu := True;
+        Check(IE.ShowContextMenu, 'Inline.ShowContextMenu true');
+
+        IE.Text := 'Hello';
+        IE.InsertText(' World');
+        CheckStr(IE.EditingText, 'Hello World', 'Inline.InsertText appends');
+        IE.CancelEdit;
+        IE.Text := '';
+        IE.InsertDate;
+        CheckStr(IE.EditingText, FormatDateTime('yyyy-mm-dd', Now),
+          'Inline.InsertDate');
+        IE.CancelEdit;
+        IE.Text := 'MenuExec';
+        IE.ExecuteMenuItem(7);
+        CheckStr(IE.EditingText, 'MenuExec' + FormatDateTime('yyyy-mm-dd', Now),
+          'Inline.ExecuteMenuItem InsertDate');
+        IE.CancelEdit;
+        It := IE.MenuItems.Insert(0);
+        It.Command := mcCustom;
+        It.Caption := 'Mark';
+        It.InsertText := '[] ';
+        CheckInt(IE.MenuItems.Count, 14, 'Inline MenuItems insert custom');
+        IE.Text := 'X';
+        IE.ExecuteMenuItem(0);
+        CheckStr(IE.EditingText, 'X[] ', 'Inline custom item insert');
+        IE.CancelEdit;
+        IE.ResetMenuItems;
+        CheckInt(IE.MenuItems.Count, 13, 'Inline.ResetMenuItems count');
+        IE.ResetDirectoryItems;
+        Check(IE.DirectoryItems.Count > 0, 'Inline.ResetDirectoryItems');
+        IE.Text := 'CopyMe';
+        IE.CopyToClipboard;
+        CheckStr(Clipboard.AsText, 'CopyMe', 'Inline.CopyToClipboard label state');
+        IE.Clear;
+        CheckStr(IE.Text, '', 'Inline.Clear label state');
+        IE.Text := 'InlineEditDemo';
+
         IE.Name := 'InlineEditDemo';
         IE.Text := 'InlineEditDemo';
         IE.Alignment := taLeftJustify;
         IE.EditColor := clWindow;
         IE.EditBorderColor := clHighlight;
+        IE.ShowContextMenu := True;
       finally
         InlineEditDemo := IE;
         IE.OnChange := InlineChange;
       end;
       CboInlineAlign.ItemIndex := 0;
+      ChkInlineShowMenu.Checked := InlineEditDemo.ShowContextMenu;
       EdInlineText.Text := InlineEditDemo.Text;
 
       { ---------------- TStToast properties ---------------- }
